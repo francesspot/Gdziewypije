@@ -568,7 +568,7 @@
 
 .nearby-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--ink-oak);
@@ -581,6 +581,8 @@
 .nearby-list {
   margin: 0;
   padding: 0;
+  /* Miejsce na pasek przewijania, żeby nie zasłaniał odległości */
+  padding-right: 0.6rem;
   list-style: none;
   overflow-y: auto;
   min-height: 0;
@@ -609,6 +611,8 @@
   border: none;
   background: none;
   font: inherit;
+  /* Długie słowo w nazwie łamie się zamiast wchodzić na odległość */
+  overflow-wrap: anywhere;
   text-align: left;
   color: var(--ink-oak);
   cursor: pointer;
@@ -1077,9 +1081,11 @@
 }
 
 .beer-stack-mug {
-  width: min(100%, 11vh);
+  --mug-size: min(100%, 11vh);
+  width: var(--mug-size);
   max-width: 100%;
-  margin-bottom: -6%;
+  /* Zakładka 6% wielkości kufla; samo -6% liczyłoby się od szerokości kolumny i w poziomie kufle wchodziłyby na siebie */
+  margin-bottom: calc(var(--mug-size) * -0.06);
   transform: translateX(var(--mug-x)) rotate(var(--mug-r));
 }
 
@@ -1633,7 +1639,7 @@
 
 @media (max-width: 1024px) {
   .beer-stack-mug {
-    width: min(100%, 12vh, 28vw);
+    --mug-size: min(100%, 12vh, 28vw);
   }
 
   .panel-switch-button {
@@ -2017,9 +2023,10 @@
   box-shadow: 0 1px 3px color-mix(in srgb, var(--ink-oak) 25%, transparent);
 }
 
-@media (max-width: 640px) {
+/* Telefon w pionie (wąski ekran) albo w poziomie (niski ekran) */
+@media (max-width: 640px), (max-height: 500px) {
   .beer-stack-mug {
-    width: min(100%, 9vh, 24vw);
+    --mug-size: min(100%, 8vh, 24vw);
   }
 
   .beer-stack-name {
@@ -2056,6 +2063,7 @@
   /* Stałe kolumny 5.4rem nie mieszczą tytułu i przycisku przełączania na wąskim ekranie */
   .close-button {
     width: 4rem;
+    min-height: 2.75rem;
   }
 
   .list-header,
@@ -2100,7 +2108,49 @@
   .account-tab,
   .account-submit,
   .form-field input,
-  .form-field select {
+  .form-field select,
+  .nav-mode-btn,
+  .nav-use-location-btn,
+  .nav-pill-input,
+  .nav-route-btn,
+  .nav-clear-btn,
+  .nav-suggestions button {
+    min-height: 2.75rem;
+  }
+
+  /* Czcionka pola poniżej 16 px powoduje przybliżenie strony przy wpisywaniu na iPhonie */
+  .nav-pill-input {
+    font-size: 1rem;
+  }
+
+  .nav-swap-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  /* Przycisk czyszczenia w polu zostaje mały, a niewidoczny ::after powiększa pole kliknięcia do 44 px */
+  .nav-pill-clear-btn::after {
+    content: '';
+    position: absolute;
+    inset: -0.55rem;
+  }
+
+  /* Lista pod przyciskiem konta przez całą szerokość mapy; zasłania kontrolki, dopóki jest otwarta, ale nie podpis OpenStreetMap */
+  .nearby-panel {
+    top: calc(var(--panel-gap) + 4.25rem);
+    left: var(--panel-gap);
+    right: var(--panel-gap);
+    bottom: 1.5rem;
+    z-index: 3;
+    width: auto;
+    max-height: none;
+  }
+
+  .nearby-row {
+    padding: 0;
+  }
+
+  .nearby-name {
     min-height: 2.75rem;
   }
 }
