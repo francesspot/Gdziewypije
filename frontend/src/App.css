@@ -80,7 +80,7 @@
   right: 0;
   bottom: 0;
   left: var(--rail-width);
-  z-index: 0;
+  /* Bez z-index: własny kontekst warstw trzymałby okienko baru (z-index 11) pod panelami bocznymi */
   background: var(--bg-cellar);
 }
 
@@ -2066,5 +2066,41 @@
 
   .account-header h1 {
     font-size: 2rem;
+  }
+
+  /* Cele dotyku min. 44 px (zalecenie WCAG); padding powiększa pole kliknięcia, a ikona zostaje tej samej wielkości */
+  .rating-star {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.5rem;
+  }
+
+  /* Ujemny margines wyrównuje pierwszą gwiazdkę z etykietą „Twoja ocena” mimo paddingu */
+  .rating-stars {
+    gap: 0;
+    margin-left: -0.5rem;
+  }
+
+  .favorite-star {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.375rem;
+  }
+
+  .bar-popup-close,
+  .account-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .bar-popup-nav,
+  .bar-popup-report,
+  .price-report-cancel,
+  .bar-popup-confirm button,
+  .account-tab,
+  .account-submit,
+  .form-field input,
+  .form-field select {
+    min-height: 2.75rem;
   }
 }
