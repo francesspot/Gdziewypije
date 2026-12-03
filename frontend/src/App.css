@@ -1184,7 +1184,8 @@
   min-height: 0;
   margin: 0;
   padding: 0;
-  padding-right: 0.15rem;
+  /* Miejsce na pasek przewijania, żeby nie zasłaniał ocen */
+  padding-right: 0.6rem;
   list-style: none;
   display: flex;
   flex-direction: column;
@@ -1274,6 +1275,7 @@
 
 .rating {
   min-width: 2.4rem;
+  flex-shrink: 0;
   text-align: right;
   font-family: var(--font-hand);
   font-size: 1.55rem;
@@ -1285,6 +1287,10 @@
   text-align: right;
   font-family: var(--font-hand);
   font-size: 1.2rem;
+}
+
+.bar-distance:empty {
+  display: none;
 }
 
 .account-button {
@@ -2023,5 +2029,42 @@
   .beer-stack-meta {
     font-size: 1.8rem;
     font-weight: 700;
+  }
+
+  /* Panel zajmuje cały ekran obok paska narzędzi; zaokrąglona ramka i odstępy od krawędzi zabierały miejsce liście */
+  .side-panel,
+  .nav-panel.side-panel {
+    top: 0;
+    right: 0;
+    width: auto;
+    max-height: 100%;
+    padding: 0.75rem 0.85rem 1rem;
+    border-width: 0 0 2.5px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .side-panel {
+    bottom: 0;
+  }
+
+  .top-divider {
+    width: calc(100% + 1.7rem);
+    margin: 0.35rem -0.85rem 0;
+  }
+
+  /* Stałe kolumny 5.4rem nie mieszczą tytułu i przycisku przełączania na wąskim ekranie */
+  .close-button {
+    width: 4rem;
+  }
+
+  .list-header,
+  .panel-nav-row,
+  .nav-header-row {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .account-header h1 {
+    font-size: 2rem;
   }
 }
