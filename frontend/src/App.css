@@ -258,10 +258,6 @@
   margin: 0.6rem 0 0;
 }
 
-.bar-popup-error {
-  color: var(--accent-brick);
-}
-
 .bar-popup-meta {
   display: flex;
   flex-direction: column;
@@ -580,9 +576,6 @@
 
 .nearby-empty {
   margin: 0.25rem 0 0;
-  font-size: 0.95rem;
-  color: var(--ink-oak);
-  opacity: 0.85;
 }
 
 .nearby-list {
@@ -911,10 +904,8 @@
   margin-top: 0.35rem;
 }
 
-.top-empty {
+.top-status {
   margin: 0.5rem 0 0;
-  font-family: var(--font-hand);
-  font-size: 1.2rem;
   text-align: center;
 }
 
@@ -1162,10 +1153,6 @@
 .list-error {
   flex-shrink: 0;
   margin: 0 0 1rem;
-}
-
-.list-error {
-  color: var(--accent-brick);
 }
 
 .list-sort {
@@ -1447,6 +1434,23 @@
 .field-error,
 .form-error {
   margin: 0;
+}
+
+/* Wspólny wygląd komunikatów w panelach i formularzach; odstępy ustawia każdy panel osobno */
+.list-status,
+.top-status,
+.bar-popup-status,
+.bar-popup-message,
+.nearby-empty {
+  color: var(--ink-oak);
+  font-size: 0.95rem;
+}
+
+.list-error,
+.bar-popup-error,
+.field-error,
+.form-error,
+.nav-error {
   color: var(--accent-brick);
   font-size: 0.95rem;
 }
@@ -1923,8 +1927,6 @@
 
 .nav-error {
   margin: 0.65rem 0 0;
-  color: var(--accent-brick);
-  font-size: 0.92rem;
 }
 
 .nav-route-btn {

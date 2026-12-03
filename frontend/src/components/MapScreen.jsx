@@ -159,6 +159,8 @@ function MapScreen({
   const [bars, setBars] = useState([])
   const [mode, setMode] = useState('rating')
   const [fetchError, setFetchError] = useState('')
+  // Tylko pierwsze pobranie; odświeżenie po zapisie w panelu administratora zostawia widoczne markery
+  const [barsLoading, setBarsLoading] = useState(true)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [geoPending, setGeoPending] = useState(false)
   const [geoAlert, setGeoAlert] = useState('')
@@ -359,10 +361,12 @@ function MapScreen({
         }
         setFetchError('')
         setBars(fetchedBars)
+        setBarsLoading(false)
       })
       .catch((err) => {
         if (!cancelled) {
           setFetchError(err.message)
+          setBarsLoading(false)
         }
       })
 
@@ -494,6 +498,11 @@ function MapScreen({
       {fetchError ? (
         <p className="map-fetch-error" role="alert">
           {fetchError}
+        </p>
+      ) : null}
+      {barsLoading ? (
+        <p className="map-status" role="status">
+          Ładowanie barów…
         </p>
       ) : null}
       {noFavoritesVisible ? (
