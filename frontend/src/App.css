@@ -1365,6 +1365,8 @@
 }
 
 .account-close {
+  /* Długi tytuł zawija się, zamiast ściskać przycisk */
+  flex-shrink: 0;
   width: 2.4rem;
   height: 2.4rem;
   padding: 0;
@@ -1555,6 +1557,7 @@
 
 .admin-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   padding: 0.4rem 0.6rem;
@@ -1567,8 +1570,15 @@
   background: var(--bg-coaster);
 }
 
+/* Przy mniej niż 8rem na tekst przyciski przechodzą razem pod nazwę, żeby nie łamała się po jednym słowie */
+.admin-row-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
 .admin-row-text {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -2114,7 +2124,9 @@
   .nav-pill-input,
   .nav-route-btn,
   .nav-clear-btn,
-  .nav-suggestions button {
+  .nav-suggestions button,
+  .admin-action,
+  .search input {
     min-height: 2.75rem;
   }
 
