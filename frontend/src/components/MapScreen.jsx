@@ -478,7 +478,25 @@ function MapScreen({
 
     layer.addTo(map)
     routeLayerRef.current = layer
-    map.fitBounds(polyline.getBounds(), { padding: [48, 48] })
+
+    // Trasa mieści się w części mapy, której nie zasłania otwarty panel nawigacji
+    const paddingTopLeft = [48, 48]
+    const navPanel = document.querySelector('.nav-panel.is-open')
+    if (navPanel) {
+      const panelBox = navPanel.getBoundingClientRect()
+      const mapBox = map.getContainer().getBoundingClientRect()
+      // Panel na prawie całą szerokość (telefon) zasłania górę mapy, a węższy (komputer) jej lewą część
+      if (panelBox.right - mapBox.left > mapBox.width * 0.6) {
+        const coveredTop = panelBox.bottom - mapBox.top
+        // Gdy panel zasłania prawie całą wysokość (telefon w poziomie), trasa zostaje dopasowana do całej mapy
+        if (mapBox.height - coveredTop > 150) {
+          paddingTopLeft[1] += coveredTop
+        }
+      } else {
+        paddingTopLeft[0] += panelBox.right - mapBox.left
+      }
+    }
+    map.fitBounds(polyline.getBounds(), { paddingTopLeft, paddingBottomRight: [48, 48] })
 
     return () => {
       if (map.hasLayer(layer)) {
