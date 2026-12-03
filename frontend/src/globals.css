@@ -8,6 +8,12 @@
   --accent-magenta: #c026d3;
   /* Niebieski tylko dla markera użytkownika, żeby odróżniał się od markerów barów */
   --accent-location: #22c8ff;
+  --halo-location: #64748b;
+  /* Gwiazdka oceny i znak ceny na markerach oraz w przełączniku cena / ocena */
+  --accent-star: #d4a017;
+  --accent-price: #1f8a4c;
+  --bg-marker: #fff;
+  --accent-route-start: #3b82f6;
   --ease-sketch: cubic-bezier(0.2, 0, 0, 1);
   --font-hand: 'Patrick Hand', cursive;
   --font-sans: 'Inter', sans-serif;
