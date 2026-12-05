@@ -20,4 +20,6 @@
   --panel-width: 30%;
   --panel-gap: 12px;
   --rail-width: 3.25rem;
+  /* Wysokość paska narzędzi na dole ekranu telefonu */
+  --tabbar-height: 4rem;
 }

@@ -57,6 +57,10 @@
   flex-shrink: 0;
 }
 
+.left-tool-rail-label {
+  display: none;
+}
+
 .left-tool-rail-btn:hover {
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--ink-oak);
@@ -2061,8 +2065,59 @@
     box-shadow: none;
   }
 
+  /* Pasek narzędzi na dole ekranu jak w makiecie na telefon; mapa i panele kończą się nad nim */
+  .left-tool-rail {
+    top: auto;
+    right: 0;
+    flex-direction: row;
+    justify-content: space-around;
+    width: auto;
+    height: var(--tabbar-height);
+    padding: 0.35rem var(--panel-gap);
+    border-top: 2.5px solid var(--ink-oak);
+    border-right: none;
+    box-shadow: 0 -2px 0 var(--ink-oak);
+  }
+
+  /* Kolejność z makiety: TOP, Nawigacja, Lista; na komputerze pasek zostaje bez zmian */
+  .left-tool-rail-btn:last-child {
+    order: -1;
+  }
+
+  .left-tool-rail-btn {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    max-width: 7rem;
+    min-height: 0;
+    padding: 0.2rem;
+  }
+
+  .left-tool-rail-btn svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .left-tool-rail-label {
+    display: block;
+    font-family: var(--font-hand);
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  .map-screen {
+    bottom: var(--tabbar-height);
+    left: 0;
+  }
+
+  .side-panel,
+  .nav-panel.side-panel {
+    left: 0;
+    max-height: calc(100% - var(--tabbar-height));
+  }
+
   .side-panel {
-    bottom: 0;
+    bottom: var(--tabbar-height);
   }
 
   .top-divider {
