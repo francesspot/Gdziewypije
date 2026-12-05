@@ -2160,6 +2160,31 @@
     padding: 0.375rem;
   }
 
+  /* Okienko baru jako panel od dołu o stałej wysokości: krzyżyk jest zawsze w tym samym miejscu, niezależnie od liczby cen */
+  .bar-popup {
+    top: 30%;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: none;
+    padding-top: 0;
+    transform: none;
+    border-width: 2.5px 0 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -2px 0 var(--ink-oak);
+  }
+
+  /* Nagłówek zostaje na górze panelu, a oceny i ceny przewijają się pod nim */
+  .bar-popup-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 -1rem;
+    padding: 0.9rem 1rem 0.5rem;
+    background: var(--bg-foam);
+  }
+
   .bar-popup-close,
   .account-close {
     width: 2.75rem;
