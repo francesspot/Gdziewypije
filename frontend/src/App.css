@@ -2197,16 +2197,40 @@
     border-width: 2.5px 0 0;
     border-radius: 22px 22px 0 0;
     box-shadow: 0 -2px 0 var(--ink-oak);
+    /* Po puszczeniu bez zamknięcia okienko płynnie wraca na miejsce */
+    transition: transform 200ms var(--ease-sketch);
   }
 
-  /* Nagłówek zostaje na górze panelu, a oceny i ceny przewijają się pod nim */
+  /* Nagłówek zostaje na górze panelu, a oceny i ceny przewijają się pod nim.
+     Przeciągnięcie go w dół zamyka okienko; touch-action: none, żeby przeglądarka nie przewijała strony zamiast tego */
   .bar-popup-header {
     position: sticky;
     top: 0;
     z-index: 1;
     margin: 0 -1rem;
-    padding: 0.9rem 1rem 0.5rem;
+    padding: 1.25rem 1rem 0.5rem;
     background: var(--bg-foam);
+    touch-action: none;
+  }
+
+  /* Uchwyt pokazuje, że panel można przeciągnąć */
+  .bar-popup-header::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    width: 2.75rem;
+    height: 5px;
+    margin-left: -1.375rem;
+    border-radius: 3px;
+    background: var(--ink-oak);
+    opacity: 0.45;
+  }
+
+  /* W trakcie przeciągania okienko podąża za palcem, ale nie wyżej niż jego zwykłe miejsce */
+  .bar-popup.is-dragging {
+    transform: translateY(max(0px, var(--sheet-drag)));
+    transition: none;
   }
 
   .bar-popup-close,
@@ -2392,5 +2416,13 @@
 
   .nav-sheet .nav-mode-toggle {
     margin-top: 0.25rem;
+  }
+}
+
+/* Na końcu pliku, żeby przebić przejścia z reguł dla telefonu powyżej */
+@media (prefers-reduced-motion: reduce) {
+  .bar-popup,
+  .nav-sheet {
+    transition: none;
   }
 }
