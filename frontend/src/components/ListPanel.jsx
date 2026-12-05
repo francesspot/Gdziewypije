@@ -9,8 +9,11 @@ function formatRating(avgRating) {
 }
 
 function barDistanceLabel(bar, userPosition) {
+  // Bez lokalizacji kolumna jest pusta i znika (.bar-distance:empty), żeby nazwa baru miała więcej miejsca
+  if (!userPosition) {
+    return ''
+  }
   if (
-    !userPosition ||
     bar.latitude == null ||
     bar.longitude == null ||
     !Number.isFinite(bar.latitude) ||

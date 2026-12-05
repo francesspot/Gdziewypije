@@ -7,7 +7,7 @@ import { buildTopPodium } from '../topPodium'
 function TopPanel({ open, barsVersion, onClose, onSwitchToList }) {
   const [bars, setBars] = useState([])
   const [error, setError] = useState('')
-  const [loaded, setLoaded] = useState(false)
+  const [loading, setLoading] = useState(true)
   const podium = buildTopPodium(bars)
 
   useEffect(() => {
@@ -18,14 +18,14 @@ function TopPanel({ open, barsVersion, onClose, onSwitchToList }) {
         if (!cancelled) {
           setBars(data)
           setError('')
-          setLoaded(true)
+          setLoading(false)
         }
       })
       .catch((err) => {
         if (!cancelled) {
           setBars([])
           setError(err.message)
-          setLoaded(true)
+          setLoading(false)
         }
       })
 
@@ -58,13 +58,20 @@ function TopPanel({ open, barsVersion, onClose, onSwitchToList }) {
         <div className="top-divider" />
         <h1>TOP</h1>
       </header>
+      {loading ? (
+        <p className="top-status" role="status">
+          Ładowanie…
+        </p>
+      ) : null}
       {error ? (
         <p className="list-error" role="alert">
           {error}
         </p>
       ) : null}
-      {!error && loaded && podium.length === 0 ? (
-        <p className="top-empty">Brak barów w tym miesiącu</p>
+      {!error && !loading && podium.length === 0 ? (
+        <p className="top-status" role="status">
+          Brak barów w tym miesiącu
+        </p>
       ) : null}
       {!error && podium.length > 0 ? (
         <div className="beer-stacks">

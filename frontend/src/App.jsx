@@ -304,7 +304,10 @@ function App() {
     return true
   }
 
+  // Okienko baru otwarte z mapy zasłaniałoby otwierany panel, więc zmiana panelu je zamyka.
+  // Bar wybrany na liście otwiera okienko dopiero po otwarciu panelu, więc zostaje widoczny.
   function closeOtherLeftPanels(except) {
+    setSelectedBarId(null)
     if (except !== 'nav') {
       setNavOpen(false)
     }
@@ -368,7 +371,6 @@ function App() {
   async function handleNavigateToBar(bar) {
     const lat = bar.latitude ?? bar.lat
     const lon = bar.longitude ?? bar.lon
-    setSelectedBarId(null)
     closeOtherLeftPanels('nav')
     setNavOpen(true)
 
@@ -489,7 +491,7 @@ function App() {
         barsVersion={barsVersion}
         onClose={() => setTopOpen(false)}
         onSwitchToList={() => {
-          setTopOpen(false)
+          closeOtherLeftPanels('list')
           setListOpen(true)
         }}
       />
@@ -502,7 +504,7 @@ function App() {
         onSelectBar={setSelectedBarId}
         onClose={() => setListOpen(false)}
         onSwitchToTop={() => {
-          setListOpen(false)
+          closeOtherLeftPanels('top')
           setTopOpen(true)
         }}
       />

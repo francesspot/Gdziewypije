@@ -57,6 +57,10 @@
   flex-shrink: 0;
 }
 
+.left-tool-rail-label {
+  display: none;
+}
+
 .left-tool-rail-btn:hover {
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--ink-oak);
@@ -80,7 +84,7 @@
   right: 0;
   bottom: 0;
   left: var(--rail-width);
-  z-index: 0;
+  /* Bez z-index: własny kontekst warstw trzymałby okienko baru (z-index 11) pod panelami bocznymi */
   background: var(--bg-cellar);
 }
 
@@ -109,13 +113,13 @@
   height: calc(100% - 5px);
   padding: 0.15rem 0.45rem 0;
   border-radius: 999px;
-  background: #fff;
+  background: var(--bg-marker);
   color: var(--ink-oak);
   font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1;
-  box-shadow: 0 1px 5px rgba(38, 30, 24, 0.28);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--ink-oak) 28%, transparent);
   white-space: nowrap;
 }
 
@@ -129,22 +133,22 @@
   transform: translateX(-50%);
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
-  border-top: 5px solid #fff;
-  filter: drop-shadow(0 1px 1px rgba(38, 30, 24, 0.12));
+  border-top: 5px solid var(--bg-marker);
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink-oak) 12%, transparent));
 }
 
 .bar-marker-star-icon {
   width: 0.85rem;
   height: 0.85rem;
   flex-shrink: 0;
-  color: #d4a017;
+  color: var(--accent-star);
 }
 
 .bar-marker-dollar-icon {
   width: 0.85rem;
   height: 0.85rem;
   flex-shrink: 0;
-  color: #1f8a4c;
+  color: var(--accent-price);
 }
 
 .bar-marker-value {
@@ -256,10 +260,6 @@
 .bar-popup-status,
 .bar-popup-error {
   margin: 0.6rem 0 0;
-}
-
-.bar-popup-error {
-  color: var(--accent-brick);
 }
 
 .bar-popup-meta {
@@ -524,20 +524,6 @@
   margin-top: 0.7rem;
 }
 
-/* Lista napojów w tym samym stylu co pola tekstowe formularzy */
-.form-field select {
-  padding: 0.45rem 0.6rem;
-  border: 2.5px solid var(--ink-oak);
-  border-radius: 14px 18px 12px 16px / 16px 12px 18px 14px;
-  background: var(--bg-foam);
-  color: var(--ink-oak);
-  font-size: 1rem;
-}
-
-.form-field select[aria-invalid='true'] {
-  border-color: var(--accent-brick);
-}
-
 .price-report-actions {
   display: flex;
   align-items: center;
@@ -586,7 +572,7 @@
 
 .nearby-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--ink-oak);
@@ -594,14 +580,13 @@
 
 .nearby-empty {
   margin: 0.25rem 0 0;
-  font-size: 0.95rem;
-  color: var(--ink-oak);
-  opacity: 0.85;
 }
 
 .nearby-list {
   margin: 0;
   padding: 0;
+  /* Miejsce na pasek przewijania, żeby nie zasłaniał odległości */
+  padding-right: 0.6rem;
   list-style: none;
   overflow-y: auto;
   min-height: 0;
@@ -630,6 +615,8 @@
   border: none;
   background: none;
   font: inherit;
+  /* Długie słowo w nazwie łamie się zamiast wchodzić na odległość */
+  overflow-wrap: anywhere;
   text-align: left;
   color: var(--ink-oak);
   cursor: pointer;
@@ -727,11 +714,11 @@
 }
 
 .map-mode-toggle-btn[aria-pressed='true'] .map-mode-toggle-star {
-  color: #d4a017;
+  color: var(--accent-star);
 }
 
 .map-mode-toggle-btn[aria-pressed='true'] .map-mode-toggle-dollar {
-  color: #1f8a4c;
+  color: var(--accent-price);
 }
 
 .map-controls .map-favorites svg {
@@ -850,7 +837,7 @@
   height: 52px;
   margin: -26px 0 0 -26px;
   border-radius: 50%;
-  background: rgba(100, 116, 139, 0.28);
+  background: color-mix(in srgb, var(--halo-location) 28%, transparent);
 }
 
 .user-location-arrow {
@@ -925,10 +912,8 @@
   margin-top: 0.35rem;
 }
 
-.top-empty {
+.top-status {
   margin: 0.5rem 0 0;
-  font-family: var(--font-hand);
-  font-size: 1.2rem;
   text-align: center;
 }
 
@@ -1100,9 +1085,11 @@
 }
 
 .beer-stack-mug {
-  width: min(100%, 11vh);
+  --mug-size: min(100%, 11vh);
+  width: var(--mug-size);
   max-width: 100%;
-  margin-bottom: -6%;
+  /* Zakładka 6% wielkości kufla; samo -6% liczyłoby się od szerokości kolumny i w poziomie kufle wchodziłyby na siebie */
+  margin-bottom: calc(var(--mug-size) * -0.06);
   transform: translateX(var(--mug-x)) rotate(var(--mug-r));
 }
 
@@ -1178,10 +1165,6 @@
   margin: 0 0 1rem;
 }
 
-.list-error {
-  color: var(--accent-brick);
-}
-
 .list-sort {
   display: flex;
   flex-shrink: 0;
@@ -1211,7 +1194,8 @@
   min-height: 0;
   margin: 0;
   padding: 0;
-  padding-right: 0.15rem;
+  /* Miejsce na pasek przewijania, żeby nie zasłaniał ocen */
+  padding-right: 0.6rem;
   list-style: none;
   display: flex;
   flex-direction: column;
@@ -1301,6 +1285,7 @@
 
 .rating {
   min-width: 2.4rem;
+  flex-shrink: 0;
   text-align: right;
   font-family: var(--font-hand);
   font-size: 1.55rem;
@@ -1312,6 +1297,10 @@
   text-align: right;
   font-family: var(--font-hand);
   font-size: 1.2rem;
+}
+
+.bar-distance:empty {
+  display: none;
 }
 
 .account-button {
@@ -1380,6 +1369,8 @@
 }
 
 .account-close {
+  /* Długi tytuł zawija się, zamiast ściskać przycisk */
+  flex-shrink: 0;
   width: 2.4rem;
   height: 2.4rem;
   padding: 0;
@@ -1461,6 +1452,23 @@
 .field-error,
 .form-error {
   margin: 0;
+}
+
+/* Wspólny wygląd komunikatów w panelach i formularzach; odstępy ustawia każdy panel osobno */
+.list-status,
+.top-status,
+.bar-popup-status,
+.bar-popup-message,
+.nearby-empty {
+  color: var(--ink-oak);
+  font-size: 0.95rem;
+}
+
+.list-error,
+.bar-popup-error,
+.field-error,
+.form-error,
+.nav-error {
   color: var(--accent-brick);
   font-size: 0.95rem;
 }
@@ -1553,6 +1561,7 @@
 
 .admin-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   padding: 0.4rem 0.6rem;
@@ -1565,8 +1574,15 @@
   background: var(--bg-coaster);
 }
 
+/* Przy mniej niż 8rem na tekst przyciski przechodzą razem pod nazwę, żeby nie łamała się po jednym słowie */
+.admin-row-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
 .admin-row-text {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1637,7 +1653,7 @@
 
 @media (max-width: 1024px) {
   .beer-stack-mug {
-    width: min(100%, 12vh, 28vw);
+    --mug-size: min(100%, 12vh, 28vw);
   }
 
   .panel-switch-button {
@@ -1680,6 +1696,30 @@
   overflow-y: auto;
   background: var(--bg-foam);
   background-color: var(--bg-foam);
+}
+
+/* Na komputerze opakowania karty i panelu od dołu nie tworzą własnych pudełek, więc panel wygląda jak wcześniej;
+   order przywraca kolejność: nagłówek, tryb trasy, pola, przyciski, podsumowanie */
+.nav-route-card,
+.nav-sheet,
+.nav-sheet-head {
+  display: contents;
+}
+
+.nav-header {
+  order: -2;
+}
+
+.nav-mode-toggle {
+  order: -1;
+}
+
+.nav-summary {
+  order: 1;
+}
+
+.nav-sheet-handle {
+  display: none;
 }
 
 .nav-pick-hint {
@@ -1937,8 +1977,6 @@
 
 .nav-error {
   margin: 0.65rem 0 0;
-  color: var(--accent-brick);
-  font-size: 0.92rem;
 }
 
 .nav-route-btn {
@@ -2009,8 +2047,8 @@
   height: 14px;
   border-radius: 50%;
   border: 2px solid var(--ink-oak);
-  background: #3b82f6;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: var(--accent-route-start);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink-oak) 25%, transparent);
 }
 
 .route-marker-end {
@@ -2020,12 +2058,13 @@
   transform: rotate(-45deg);
   border: 2px solid var(--ink-oak);
   background: var(--accent-brick);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink-oak) 25%, transparent);
 }
 
-@media (max-width: 640px) {
+/* Telefon w pionie (wąski ekran) albo w poziomie (niski ekran) */
+@media (max-width: 640px), (max-height: 500px) {
   .beer-stack-mug {
-    width: min(100%, 9vh, 24vw);
+    --mug-size: min(100%, 8vh, 24vw);
   }
 
   .beer-stack-name {
@@ -2035,5 +2074,355 @@
   .beer-stack-meta {
     font-size: 1.8rem;
     font-weight: 700;
+  }
+
+  /* Panel zajmuje cały ekran obok paska narzędzi; zaokrąglona ramka i odstępy od krawędzi zabierały miejsce liście */
+  .side-panel,
+  .nav-panel.side-panel {
+    top: 0;
+    right: 0;
+    width: auto;
+    max-height: 100%;
+    padding: 0.75rem 0.85rem 1rem;
+    border-width: 0 0 2.5px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Pasek narzędzi na dole ekranu jak w makiecie na telefon; mapa i panele kończą się nad nim */
+  .left-tool-rail {
+    top: auto;
+    right: 0;
+    flex-direction: row;
+    justify-content: space-around;
+    width: auto;
+    height: var(--tabbar-height);
+    padding: 0.35rem var(--panel-gap);
+    border-top: 2.5px solid var(--ink-oak);
+    border-right: none;
+    box-shadow: 0 -2px 0 var(--ink-oak);
+  }
+
+  /* Kolejność z makiety: TOP, Nawigacja, Lista; na komputerze pasek zostaje bez zmian */
+  .left-tool-rail-btn:last-child {
+    order: -1;
+  }
+
+  .left-tool-rail-btn {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    max-width: 7rem;
+    min-height: 0;
+    padding: 0.2rem;
+  }
+
+  .left-tool-rail-btn svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .left-tool-rail-label {
+    display: block;
+    font-family: var(--font-hand);
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  .map-screen {
+    bottom: var(--tabbar-height);
+    left: 0;
+  }
+
+  .side-panel,
+  .nav-panel.side-panel {
+    left: 0;
+    max-height: calc(100% - var(--tabbar-height));
+  }
+
+  .side-panel {
+    bottom: var(--tabbar-height);
+  }
+
+  .top-divider {
+    width: calc(100% + 1.7rem);
+    margin: 0.35rem -0.85rem 0;
+  }
+
+  /* Stałe kolumny 5.4rem nie mieszczą tytułu i przycisku przełączania na wąskim ekranie */
+  .close-button {
+    width: 4rem;
+    min-height: 2.75rem;
+  }
+
+  .list-header,
+  .panel-nav-row,
+  .nav-header-row {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .account-header h1 {
+    font-size: 2rem;
+  }
+
+  /* Cele dotyku min. 44 px (zalecenie WCAG); padding powiększa pole kliknięcia, a ikona zostaje tej samej wielkości */
+  .rating-star {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.5rem;
+  }
+
+  /* Ujemny margines wyrównuje pierwszą gwiazdkę z etykietą „Twoja ocena” mimo paddingu */
+  .rating-stars {
+    gap: 0;
+    margin-left: -0.5rem;
+  }
+
+  .favorite-star {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.375rem;
+  }
+
+  /* Okienko baru jako panel od dołu o stałej wysokości: krzyżyk jest zawsze w tym samym miejscu, niezależnie od liczby cen */
+  .bar-popup {
+    top: 30%;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: none;
+    padding-top: 0;
+    transform: none;
+    border-width: 2.5px 0 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -2px 0 var(--ink-oak);
+    /* Po puszczeniu bez zamknięcia okienko płynnie wraca na miejsce */
+    transition: transform 200ms var(--ease-sketch);
+  }
+
+  /* Nagłówek zostaje na górze panelu, a oceny i ceny przewijają się pod nim.
+     Przeciągnięcie go w dół zamyka okienko; touch-action: none, żeby przeglądarka nie przewijała strony zamiast tego */
+  .bar-popup-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 -1rem;
+    padding: 1.25rem 1rem 0.5rem;
+    background: var(--bg-foam);
+    touch-action: none;
+  }
+
+  /* Uchwyt pokazuje, że panel można przeciągnąć */
+  .bar-popup-header::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    width: 2.75rem;
+    height: 5px;
+    margin-left: -1.375rem;
+    border-radius: 3px;
+    background: var(--ink-oak);
+    opacity: 0.45;
+  }
+
+  /* W trakcie przeciągania okienko podąża za palcem, ale nie wyżej niż jego zwykłe miejsce */
+  .bar-popup.is-dragging {
+    transform: translateY(max(0px, var(--sheet-drag)));
+    transition: none;
+  }
+
+  .bar-popup-close,
+  .account-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .bar-popup-nav,
+  .bar-popup-report,
+  .price-report-cancel,
+  .bar-popup-confirm button,
+  .account-tab,
+  .account-submit,
+  .form-field input,
+  .form-field select,
+  .nav-mode-btn,
+  .nav-use-location-btn,
+  .nav-pill-input,
+  .nav-route-btn,
+  .nav-clear-btn,
+  .nav-suggestions button,
+  .admin-action,
+  .search input {
+    min-height: 2.75rem;
+  }
+
+  /* Czcionka pola poniżej 16 px powoduje przybliżenie strony przy wpisywaniu na iPhonie */
+  .nav-pill-input {
+    font-size: 1rem;
+  }
+
+  .nav-swap-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  /* Przycisk czyszczenia w polu zostaje mały, a niewidoczny ::after powiększa pole kliknięcia do 44 px */
+  .nav-pill-clear-btn::after {
+    content: '';
+    position: absolute;
+    inset: -0.55rem;
+  }
+
+  /* Lista pod przyciskiem konta przez całą szerokość mapy; zasłania kontrolki, dopóki jest otwarta, ale nie podpis OpenStreetMap */
+  .nearby-panel {
+    top: calc(var(--panel-gap) + 4.25rem);
+    left: var(--panel-gap);
+    right: var(--panel-gap);
+    bottom: 1.5rem;
+    z-index: 3;
+    width: auto;
+    max-height: none;
+  }
+
+  .nearby-row {
+    padding: 0;
+  }
+
+  .nearby-name {
+    min-height: 2.75rem;
+  }
+}
+
+/* Telefon w pionie: nawigacja jak w aplikacjach z mapami. Pola trasy są u góry, przyciski w panelu od dołu,
+   a mapa między nimi zostaje widoczna i klikalna (wybór punktu na mapie). Telefon w poziomie ma panel jak wcześniej. */
+@media (max-width: 640px) {
+  .nav-panel.side-panel {
+    bottom: var(--tabbar-height);
+    max-height: none;
+    padding: 0;
+    border: none;
+    background: none;
+    overflow: hidden;
+  }
+
+  /* Przezroczysty panel nie przechwytuje dotyku, klikalne są tylko karta i panel od dołu */
+  .nav-panel.side-panel.is-open {
+    pointer-events: none;
+  }
+
+  .nav-route-card,
+  .nav-sheet {
+    position: absolute;
+    right: 0;
+    left: 0;
+    background: var(--bg-foam);
+    pointer-events: auto;
+  }
+
+  .nav-route-card {
+    top: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.6rem 0.75rem 0.75rem;
+    border-bottom: 2.5px solid var(--ink-oak);
+    box-shadow: 0 2px 0 var(--ink-oak);
+  }
+
+  /* Tytuł i linia zabierałyby miejsce mapie; nazwę panelu czytnikowi ekranu podaje aria-label */
+  .nav-header-row h1,
+  .nav-header .top-divider {
+    display: none;
+  }
+
+  .nav-header-row {
+    display: block;
+    min-height: 0;
+  }
+
+  .nav-route-card .close-button {
+    width: 2.75rem;
+  }
+
+  .nav-route-card .nav-route-block {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  /* --sheet-hidden (wysokość części pod uchwytem) liczy NavigationPanel, a --sheet-drag to przesunięcie palca;
+     clamp nie pozwala przesunąć panelu wyżej niż rozwinięty ani niżej niż zwinięty */
+  .nav-sheet {
+    bottom: 0;
+    display: block;
+    max-height: 60%;
+    overflow-y: auto;
+    padding: 0 0.85rem 0.85rem;
+    border-top: 2.5px solid var(--ink-oak);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -2px 0 var(--ink-oak);
+    transform: translateY(clamp(0px, var(--sheet-drag, 0px), var(--sheet-hidden, 0px)));
+    transition: transform 200ms var(--ease-sketch);
+  }
+
+  .nav-sheet.is-collapsed {
+    transform: translateY(
+      clamp(0px, calc(var(--sheet-hidden, 0px) + var(--sheet-drag, 0px)), var(--sheet-hidden, 0px))
+    );
+  }
+
+  /* W trakcie przeciągania panel podąża za palcem bez opóźnienia */
+  .nav-sheet.is-dragging {
+    transition: none;
+  }
+
+  /* touch-action: none, żeby przeglądarka nie przewijała strony zamiast przesuwać panel */
+  .nav-sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    background: var(--bg-foam);
+    touch-action: none;
+  }
+
+  .nav-sheet-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: grab;
+  }
+
+  .nav-sheet-grip {
+    width: 2.75rem;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--ink-oak);
+    opacity: 0.45;
+  }
+
+  .nav-sheet .nav-summary {
+    margin: 0;
+    padding: 0 0 0.6rem;
+    border-top: none;
+  }
+
+  .nav-sheet .nav-mode-toggle {
+    margin-top: 0.25rem;
+  }
+}
+
+/* Na końcu pliku, żeby przebić przejścia z reguł dla telefonu powyżej */
+@media (prefers-reduced-motion: reduce) {
+  .bar-popup,
+  .nav-sheet {
+    transition: none;
   }
 }

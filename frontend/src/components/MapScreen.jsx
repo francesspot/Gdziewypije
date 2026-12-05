@@ -159,6 +159,8 @@ function MapScreen({
   const [bars, setBars] = useState([])
   const [mode, setMode] = useState('rating')
   const [fetchError, setFetchError] = useState('')
+  // Tylko pierwsze pobranie; odświeżenie po zapisie w panelu administratora zostawia widoczne markery
+  const [barsLoading, setBarsLoading] = useState(true)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [geoPending, setGeoPending] = useState(false)
   const [geoAlert, setGeoAlert] = useState('')
@@ -359,10 +361,12 @@ function MapScreen({
         }
         setFetchError('')
         setBars(fetchedBars)
+        setBarsLoading(false)
       })
       .catch((err) => {
         if (!cancelled) {
           setFetchError(err.message)
+          setBarsLoading(false)
         }
       })
 
@@ -474,7 +478,37 @@ function MapScreen({
 
     layer.addTo(map)
     routeLayerRef.current = layer
-    map.fitBounds(polyline.getBounds(), { padding: [48, 48] })
+
+    // Trasa mieści się w części mapy, której nie zasłania otwarty panel nawigacji
+    const paddingTopLeft = [48, 48]
+    const paddingBottomRight = [48, 48]
+    const navPanel = document.querySelector('.nav-panel.is-open')
+    if (navPanel) {
+      const panelBox = navPanel.getBoundingClientRect()
+      const mapBox = map.getContainer().getBoundingClientRect()
+      // Na komputerze panel od dołu nie ma własnego pudełka (display: contents), więc jego wysokość to 0
+      const sheetBox = navPanel.querySelector('.nav-sheet').getBoundingClientRect()
+      if (sheetBox.height > 0) {
+        // Telefon w pionie: karta z polami zasłania górę mapy, a panel od dołu jej dół
+        const coveredTop = navPanel.querySelector('.nav-route-card').getBoundingClientRect().bottom - mapBox.top
+        const coveredBottom = mapBox.bottom - sheetBox.top
+        if (mapBox.height - coveredTop - coveredBottom > 150) {
+          paddingTopLeft[1] += coveredTop
+          paddingBottomRight[1] += coveredBottom
+        }
+      } else if (panelBox.right - mapBox.left > mapBox.width * 0.6) {
+        // Panel na prawie całą szerokość (telefon w poziomie) zasłania górę mapy
+        const coveredTop = panelBox.bottom - mapBox.top
+        // Gdy panel zasłania prawie całą wysokość, trasa zostaje dopasowana do całej mapy
+        if (mapBox.height - coveredTop > 150) {
+          paddingTopLeft[1] += coveredTop
+        }
+      } else {
+        // Węższy panel (komputer) zasłania lewą część mapy
+        paddingTopLeft[0] += panelBox.right - mapBox.left
+      }
+    }
+    map.fitBounds(polyline.getBounds(), { paddingTopLeft, paddingBottomRight })
 
     return () => {
       if (map.hasLayer(layer)) {
@@ -494,6 +528,11 @@ function MapScreen({
       {fetchError ? (
         <p className="map-fetch-error" role="alert">
           {fetchError}
+        </p>
+      ) : null}
+      {barsLoading ? (
+        <p className="map-status" role="status">
+          Ładowanie barów…
         </p>
       ) : null}
       {noFavoritesVisible ? (
