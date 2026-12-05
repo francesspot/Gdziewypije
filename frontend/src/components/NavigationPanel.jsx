@@ -1,6 +1,7 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { getBars } from '../api'
 import { fetchOsrmRoute } from '../fetchOsrmRoute'
+import { useSheetDrag } from '../useSheetDrag'
 import CloseArrow from './CloseArrow'
 
 function formatDistance(meters) {
@@ -96,6 +97,9 @@ function PillClearIcon() {
   )
 }
 
+// Przeciągnięcie uchwytu o tyle pikseli zwija albo rozwija panel od dołu
+const SHEET_SWIPE_PX = 50
+
 const NavigationPanel = forwardRef(function NavigationPanel(
   {
     open,
@@ -119,6 +123,27 @@ const NavigationPanel = forwardRef(function NavigationPanel(
   const [routePending, setRoutePending] = useState(false)
   const destEditingRef = useRef(false)
   const wasOpenRef = useRef(false)
+  // Panel od dołu na telefonie: zwinięty pokazuje tylko uchwyt i podsumowanie trasy
+  const [sheetCollapsed, setSheetCollapsed] = useState(false)
+  const sheetRef = useRef(null)
+  const sheetHeadRef = useRef(null)
+  const { dragY, dragHandlers } = useSheetDrag((dy) => {
+    if (dy > SHEET_SWIPE_PX) {
+      setSheetCollapsed(true)
+    } else if (dy < -SHEET_SWIPE_PX) {
+      setSheetCollapsed(false)
+    }
+  })
+
+  // Wysokość chowanej części zależy od treści (np. błąd albo przycisk czyszczenia), więc jest liczona po każdym renderze.
+  // Wartość trafia do zmiennej CSS, którą używa przesunięcie panelu w App.css.
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current
+    sheet.style.setProperty(
+      '--sheet-hidden',
+      `${Math.max(0, sheet.offsetHeight - sheetHeadRef.current.offsetHeight)}px`,
+    )
+  })
 
   useImperativeHandle(ref, () => ({
     reportRouteError(message) {
@@ -365,192 +390,218 @@ const NavigationPanel = forwardRef(function NavigationPanel(
       aria-hidden={!open}
       inert={!open}
     >
-      <header className="nav-header">
-        <div className="nav-header-row panel-nav-row">
-          <button className="close-button" type="button" onClick={onClose} aria-label="Zamknij nawigację">
-            <CloseArrow direction="left" />
+      {/* Na telefonie karta z polami trasy jest u góry mapy, a reszta w panelu od dołu (App.css) */}
+      <div className="nav-route-card">
+        <header className="nav-header">
+          <div className="nav-header-row panel-nav-row">
+            <button className="close-button" type="button" onClick={onClose} aria-label="Zamknij nawigację">
+              <CloseArrow direction="left" />
+            </button>
+            <h1>Wskazówki dojazdu</h1>
+          </div>
+          <div className="top-divider" />
+        </header>
+
+        <div className="nav-route-block">
+          <div className="nav-track" aria-hidden="true">
+            <span className="nav-track-dot nav-track-dot-origin" />
+            <span className="nav-track-line" />
+            <span className="nav-track-pin" />
+          </div>
+
+          <div className="nav-inputs">
+            <div className="nav-field-row nav-field-origin">
+              <div className="nav-pill-wrap">
+                <input
+                  className={[
+                    'nav-pill-input',
+                    navPickTarget === 'origin' ? 'nav-pill-input--pick-active' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  type="text"
+                  readOnly
+                  placeholder="Wybierz punkt początkowy"
+                  value={originText}
+                  aria-label="Punkt początkowy"
+                  onFocus={() => activatePickTarget('origin')}
+                  onClick={() => activatePickTarget('origin')}
+                />
+                {showOriginClear ? (
+                  <button
+                    type="button"
+                    className="nav-pill-clear-btn"
+                    aria-label="Wyczyść punkt początkowy"
+                    onClick={handleClearOrigin}
+                  >
+                    <PillClearIcon />
+                  </button>
+                ) : (
+                  <span className="nav-field-search-icon">
+                    <SearchMagnifierIcon />
+                  </span>
+                )}
+              </div>
+              {navPickTarget === 'origin' ? (
+                <p className="nav-pick-hint" role="status">
+                  Kliknij punkt na mapie lub bar.
+                </p>
+              ) : null}
+              {userPosition ? (
+                <button type="button" className="nav-use-location-btn" onClick={handleUseMyLocation}>
+                  Użyj lokalizacji
+                </button>
+              ) : null}
+            </div>
+            <div className="nav-field-row nav-field-dest">
+              <div className="nav-pill-wrap">
+                <input
+                  className={[
+                    'nav-pill-input',
+                    navPickTarget === 'dest' ? 'nav-pill-input--pick-active' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  type="search"
+                  placeholder="Wybierz miejsce docelowe"
+                  value={destText}
+                  aria-label="Miejsce docelowe"
+                  onChange={(event) => handleDestInput(event.target.value)}
+                  onFocus={() => {
+                    activatePickTarget('dest')
+                    if (destText.trim().length >= 2) {
+                      handleDestInput(destText)
+                    }
+                  }}
+                  onClick={() => activatePickTarget('dest')}
+                  onBlur={() => {
+                    window.setTimeout(() => setDestSuggestions([]), 150)
+                  }}
+                />
+                {showDestClear ? (
+                  <button
+                    type="button"
+                    className="nav-pill-clear-btn"
+                    aria-label="Wyczyść miejsce docelowe"
+                    onClick={handleClearDest}
+                  >
+                    <PillClearIcon />
+                  </button>
+                ) : (
+                  <span className="nav-field-search-icon">
+                    <SearchMagnifierIcon />
+                  </span>
+                )}
+              </div>
+              {navPickTarget === 'dest' && destSuggestions.length === 0 ? (
+                <p className="nav-pick-hint" role="status">
+                  Kliknij punkt na mapie lub bar.
+                </p>
+              ) : null}
+              {destSuggestions.length > 0 ? (
+                <ul className="nav-suggestions" role="listbox">
+                  {destSuggestions.map((bar) => (
+                    <li key={bar.id}>
+                      <button type="button" role="option" onMouseDown={() => pickDestBar(bar)}>
+                        {bar.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="nav-swap-btn"
+            onClick={handleSwap}
+            aria-label="Zamień punkt początkowy z docelowym"
+          >
+            <SwapIcon />
           </button>
-          <h1>Wskazówki dojazdu</h1>
         </div>
-        <div className="top-divider" />
-      </header>
-
-      <div className="nav-mode-toggle" role="group" aria-label="Tryb trasy">
-        <button
-          type="button"
-          className="nav-mode-btn"
-          aria-pressed={routeProfile === 'driving'}
-          onClick={() => setRouteProfile('driving')}
-        >
-          <CarModeIcon />
-          Samochód
-        </button>
-        <button
-          type="button"
-          className="nav-mode-btn"
-          aria-pressed={routeProfile === 'foot'}
-          onClick={() => setRouteProfile('foot')}
-        >
-          <FootModeIcon />
-          Pieszo
-        </button>
       </div>
 
-      <div className="nav-route-block">
-        <div className="nav-track" aria-hidden="true">
-          <span className="nav-track-dot nav-track-dot-origin" />
-          <span className="nav-track-line" />
-          <span className="nav-track-pin" />
-        </div>
-
-        <div className="nav-inputs">
-          <div className="nav-field-row nav-field-origin">
-            <div className="nav-pill-wrap">
-              <input
-                className={[
-                  'nav-pill-input',
-                  navPickTarget === 'origin' ? 'nav-pill-input--pick-active' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                type="text"
-                readOnly
-                placeholder="Wybierz punkt początkowy"
-                value={originText}
-                aria-label="Punkt początkowy"
-                onFocus={() => activatePickTarget('origin')}
-                onClick={() => activatePickTarget('origin')}
-              />
-              {showOriginClear ? (
-                <button
-                  type="button"
-                  className="nav-pill-clear-btn"
-                  aria-label="Wyczyść punkt początkowy"
-                  onClick={handleClearOrigin}
-                >
-                  <PillClearIcon />
-                </button>
-              ) : (
-                <span className="nav-field-search-icon">
-                  <SearchMagnifierIcon />
-                </span>
-              )}
-            </div>
-            {navPickTarget === 'origin' ? (
-              <p className="nav-pick-hint" role="status">
-                Kliknij punkt na mapie lub bar.
-              </p>
-            ) : null}
-            {userPosition ? (
-              <button type="button" className="nav-use-location-btn" onClick={handleUseMyLocation}>
-                Użyj lokalizacji
-              </button>
-            ) : null}
-          </div>
-          <div className="nav-field-row nav-field-dest">
-            <div className="nav-pill-wrap">
-              <input
-                className={[
-                  'nav-pill-input',
-                  navPickTarget === 'dest' ? 'nav-pill-input--pick-active' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                type="search"
-                placeholder="Wybierz miejsce docelowe"
-                value={destText}
-                aria-label="Miejsce docelowe"
-                onChange={(event) => handleDestInput(event.target.value)}
-                onFocus={() => {
-                  activatePickTarget('dest')
-                  if (destText.trim().length >= 2) {
-                    handleDestInput(destText)
-                  }
-                }}
-                onClick={() => activatePickTarget('dest')}
-                onBlur={() => {
-                  window.setTimeout(() => setDestSuggestions([]), 150)
-                }}
-              />
-              {showDestClear ? (
-                <button
-                  type="button"
-                  className="nav-pill-clear-btn"
-                  aria-label="Wyczyść miejsce docelowe"
-                  onClick={handleClearDest}
-                >
-                  <PillClearIcon />
-                </button>
-              ) : (
-                <span className="nav-field-search-icon">
-                  <SearchMagnifierIcon />
-                </span>
-              )}
-            </div>
-            {navPickTarget === 'dest' && destSuggestions.length === 0 ? (
-              <p className="nav-pick-hint" role="status">
-                Kliknij punkt na mapie lub bar.
-              </p>
-            ) : null}
-            {destSuggestions.length > 0 ? (
-              <ul className="nav-suggestions" role="listbox">
-                {destSuggestions.map((bar) => (
-                  <li key={bar.id}>
-                    <button type="button" role="option" onMouseDown={() => pickDestBar(bar)}>
-                      {bar.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className="nav-swap-btn"
-          onClick={handleSwap}
-          aria-label="Zamień punkt początkowy z docelowym"
-        >
-          <SwapIcon />
-        </button>
-      </div>
-
-      {validationError ? (
-        <p className="nav-error" role="alert">
-          {validationError}
-        </p>
-      ) : null}
-      {routeError ? (
-        <p className="nav-error" role="alert">
-          {routeError}
-        </p>
-      ) : null}
-
-      <button
-        type="button"
-        className="nav-route-btn"
-        disabled={routePending}
-        onClick={handleComputeRoute}
+      <div
+        ref={sheetRef}
+        className={[
+          'nav-sheet',
+          sheetCollapsed ? 'is-collapsed' : '',
+          dragY != null ? 'is-dragging' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        style={dragY != null ? { '--sheet-drag': `${dragY}px` } : undefined}
       >
-        {routePending ? 'Wyznaczanie…' : 'Wyznacz trasę'}
-      </button>
-
-      {hasRoute ? (
-        <button type="button" className="nav-clear-btn" onClick={handleClearRoute}>
-          Wyczyść trasę
-        </button>
-      ) : null}
-
-      {hasRoute ? (
-        <div className="nav-summary">
-          <p className="nav-summary-stats">
-            <span>{formatDistance(navigation.distanceM)}</span>
-            <span aria-hidden="true"> · </span>
-            <span>ok. {formatEta(navigation.durationS)}</span>
-          </p>
+        <div ref={sheetHeadRef} className="nav-sheet-head" {...dragHandlers}>
+          <button
+            type="button"
+            className="nav-sheet-handle"
+            aria-expanded={!sheetCollapsed}
+            aria-label={sheetCollapsed ? 'Rozwiń panel trasy' : 'Zwiń panel trasy'}
+            onClick={() => setSheetCollapsed((collapsed) => !collapsed)}
+          >
+            <span className="nav-sheet-grip" aria-hidden="true" />
+          </button>
+          {hasRoute ? (
+            <div className="nav-summary">
+              <p className="nav-summary-stats">
+                <span>{formatDistance(navigation.distanceM)}</span>
+                <span aria-hidden="true"> · </span>
+                <span>ok. {formatEta(navigation.durationS)}</span>
+              </p>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+
+        <div className="nav-mode-toggle" role="group" aria-label="Tryb trasy">
+          <button
+            type="button"
+            className="nav-mode-btn"
+            aria-pressed={routeProfile === 'driving'}
+            onClick={() => setRouteProfile('driving')}
+          >
+            <CarModeIcon />
+            Samochód
+          </button>
+          <button
+            type="button"
+            className="nav-mode-btn"
+            aria-pressed={routeProfile === 'foot'}
+            onClick={() => setRouteProfile('foot')}
+          >
+            <FootModeIcon />
+            Pieszo
+          </button>
+        </div>
+
+        {validationError ? (
+          <p className="nav-error" role="alert">
+            {validationError}
+          </p>
+        ) : null}
+        {routeError ? (
+          <p className="nav-error" role="alert">
+            {routeError}
+          </p>
+        ) : null}
+
+        <button
+          type="button"
+          className="nav-route-btn"
+          disabled={routePending}
+          onClick={handleComputeRoute}
+        >
+          {routePending ? 'Wyznaczanie…' : 'Wyznacz trasę'}
+        </button>
+
+        {hasRoute ? (
+          <button type="button" className="nav-clear-btn" onClick={handleClearRoute}>
+            Wyczyść trasę
+          </button>
+        ) : null}
+      </div>
     </aside>
   )
 })

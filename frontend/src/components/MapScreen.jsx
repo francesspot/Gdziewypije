@@ -481,22 +481,34 @@ function MapScreen({
 
     // Trasa mieści się w części mapy, której nie zasłania otwarty panel nawigacji
     const paddingTopLeft = [48, 48]
+    const paddingBottomRight = [48, 48]
     const navPanel = document.querySelector('.nav-panel.is-open')
     if (navPanel) {
       const panelBox = navPanel.getBoundingClientRect()
       const mapBox = map.getContainer().getBoundingClientRect()
-      // Panel na prawie całą szerokość (telefon) zasłania górę mapy, a węższy (komputer) jej lewą część
-      if (panelBox.right - mapBox.left > mapBox.width * 0.6) {
+      // Na komputerze panel od dołu nie ma własnego pudełka (display: contents), więc jego wysokość to 0
+      const sheetBox = navPanel.querySelector('.nav-sheet').getBoundingClientRect()
+      if (sheetBox.height > 0) {
+        // Telefon w pionie: karta z polami zasłania górę mapy, a panel od dołu jej dół
+        const coveredTop = navPanel.querySelector('.nav-route-card').getBoundingClientRect().bottom - mapBox.top
+        const coveredBottom = mapBox.bottom - sheetBox.top
+        if (mapBox.height - coveredTop - coveredBottom > 150) {
+          paddingTopLeft[1] += coveredTop
+          paddingBottomRight[1] += coveredBottom
+        }
+      } else if (panelBox.right - mapBox.left > mapBox.width * 0.6) {
+        // Panel na prawie całą szerokość (telefon w poziomie) zasłania górę mapy
         const coveredTop = panelBox.bottom - mapBox.top
-        // Gdy panel zasłania prawie całą wysokość (telefon w poziomie), trasa zostaje dopasowana do całej mapy
+        // Gdy panel zasłania prawie całą wysokość, trasa zostaje dopasowana do całej mapy
         if (mapBox.height - coveredTop > 150) {
           paddingTopLeft[1] += coveredTop
         }
       } else {
+        // Węższy panel (komputer) zasłania lewą część mapy
         paddingTopLeft[0] += panelBox.right - mapBox.left
       }
     }
-    map.fitBounds(polyline.getBounds(), { paddingTopLeft, paddingBottomRight: [48, 48] })
+    map.fitBounds(polyline.getBounds(), { paddingTopLeft, paddingBottomRight })
 
     return () => {
       if (map.hasLayer(layer)) {
