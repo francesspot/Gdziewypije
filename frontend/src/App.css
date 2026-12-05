@@ -634,11 +634,26 @@
   opacity: 0.8;
 }
 
+/* Warstwa na listę „W pobliżu” i kontrolki. Bez z-index, żeby elementy w środku układały się względem paneli jak wcześniej;
+   pointer-events: none przepuszcza dotyk do mapy, a przyciski i lista włączają go z powrotem */
+.map-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .map-controls {
   position: absolute;
   right: var(--panel-gap);
   bottom: 1rem;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+}
+
+.map-controls-group {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -664,6 +679,7 @@
   cursor: pointer;
   box-shadow: 2px 2px 0px var(--ink-oak);
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  pointer-events: auto;
   transition:
     transform 120ms var(--ease-sketch),
     box-shadow 120ms var(--ease-sketch);
@@ -2275,11 +2291,29 @@
     inset: -0.55rem;
   }
 
-  /* Lista pod przyciskiem konta przez całą szerokość mapy; zasłania kontrolki, dopóki jest otwarta, ale nie podpis OpenStreetMap */
+  /* Kontrolki jak w Mapach Google i Apple: u góry po prawej to, co pokazuje mapa (ocena / cena, ulubione),
+     na dole po prawej przybliżenie i lokalizacja. Kontener zajmuje całą warstwę, a grupy są na jego końcach.
+     container-type pozwala zmienić kontrolki, gdy warstwa jest niska (@container niżej); wymaga stałej szerokości,
+     dlatego kontener ma też left, a dotyk i tak przechodzi do mapy (pointer-events z .map-overlay) */
+  .map-controls {
+    top: var(--panel-gap);
+    left: var(--panel-gap);
+    justify-content: space-between;
+    container-type: size;
+  }
+
+  /* Niska odsłonięta część mapy (rozwinięty panel nawigacji na małym telefonie): bez przycisków przybliżenia,
+     bo mapę przybliża też gest, a ocena / cena i ulubione go nie mają. Dzięki temu nic nie wchodzi pod panel */
+  @container (height < 14.25rem) {
+    .map-controls .map-zoom {
+      display: none;
+    }
+  }
+
+  /* Lista pod przyciskiem konta, obok kolumny kontrolek, więc te zostają dostępne; podpis OpenStreetMap zostaje widoczny */
   .nearby-panel {
     top: calc(var(--panel-gap) + 4.25rem);
     left: var(--panel-gap);
-    right: var(--panel-gap);
     bottom: 1.5rem;
     z-index: 3;
     width: auto;
@@ -2417,12 +2451,35 @@
   .nav-sheet .nav-mode-toggle {
     margin-top: 0.25rem;
   }
+
+  /* Warstwa z listą i kontrolkami oraz podpis OpenStreetMap są w części mapy między kartą a panelem od dołu.
+     Wysokości mierzy NavigationPanel; przejście jak w panelu, więc kontrolki przesuwają się razem z nim */
+  .app-nav-open .map-overlay {
+    top: var(--nav-cover-top);
+    bottom: var(--nav-cover-bottom);
+  }
+
+  .app-nav-open .leaflet-bottom {
+    bottom: var(--nav-cover-bottom);
+  }
+
+  .map-overlay,
+  .leaflet-bottom {
+    transition: bottom 200ms var(--ease-sketch);
+  }
+
+  /* Przycisk konta jest pod kartą, więc lista zaczyna się od góry odsłoniętej części */
+  .app-nav-open .nearby-panel {
+    top: var(--panel-gap);
+  }
 }
 
 /* Na końcu pliku, żeby przebić przejścia z reguł dla telefonu powyżej */
 @media (prefers-reduced-motion: reduce) {
   .bar-popup,
-  .nav-sheet {
+  .nav-sheet,
+  .map-overlay,
+  .leaflet-bottom {
     transition: none;
   }
 }

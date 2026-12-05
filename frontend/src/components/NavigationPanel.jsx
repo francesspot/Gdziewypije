@@ -110,6 +110,7 @@ const NavigationPanel = forwardRef(function NavigationPanel(
     onNavPickTargetChange,
     onNavigationChange,
     onClearRoute,
+    onMapCoverChange,
     onClose,
   },
   ref,
@@ -125,8 +126,11 @@ const NavigationPanel = forwardRef(function NavigationPanel(
   const wasOpenRef = useRef(false)
   // Panel od dołu na telefonie: zwinięty pokazuje tylko uchwyt i podsumowanie trasy
   const [sheetCollapsed, setSheetCollapsed] = useState(false)
+  const cardRef = useRef(null)
   const sheetRef = useRef(null)
   const sheetHeadRef = useRef(null)
+  // Obrót telefonu zmienia wysokość karty i panelu bez nowego renderu, więc zmiana rozmiaru okna wymusza ponowny pomiar
+  const [, setWindowSize] = useState('')
   const { dragY, dragHandlers } = useSheetDrag((dy) => {
     if (dy > SHEET_SWIPE_PX) {
       setSheetCollapsed(true)
@@ -137,13 +141,22 @@ const NavigationPanel = forwardRef(function NavigationPanel(
 
   // Wysokość chowanej części zależy od treści (np. błąd albo przycisk czyszczenia), więc jest liczona po każdym renderze.
   // Wartość trafia do zmiennej CSS, którą używa przesunięcie panelu w App.css.
+  // App dostaje wysokość karty u góry i widocznej części panelu od dołu, żeby kontrolki mapy były w odsłoniętej części.
+  // Na komputerze i w poziomie karta i panel nie mają własnych pudełek (display: contents), więc obie wartości to 0.
   useLayoutEffect(() => {
     const sheet = sheetRef.current
-    sheet.style.setProperty(
-      '--sheet-hidden',
-      `${Math.max(0, sheet.offsetHeight - sheetHeadRef.current.offsetHeight)}px`,
-    )
+    const hidden = Math.max(0, sheet.offsetHeight - sheetHeadRef.current.offsetHeight)
+    sheet.style.setProperty('--sheet-hidden', `${hidden}px`)
+    onMapCoverChange(cardRef.current.offsetHeight, sheet.offsetHeight - (sheetCollapsed ? hidden : 0))
   })
+
+  useEffect(() => {
+    function handleResize() {
+      setWindowSize(`${window.innerWidth}x${window.innerHeight}`)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useImperativeHandle(ref, () => ({
     reportRouteError(message) {
@@ -391,7 +404,7 @@ const NavigationPanel = forwardRef(function NavigationPanel(
       inert={!open}
     >
       {/* Na telefonie karta z polami trasy jest u góry mapy, a reszta w panelu od dołu (App.css) */}
-      <div className="nav-route-card">
+      <div ref={cardRef} className="nav-route-card">
         <header className="nav-header">
           <div className="nav-header-row panel-nav-row">
             <button className="close-button" type="button" onClick={onClose} aria-label="Zamknij nawigację">
