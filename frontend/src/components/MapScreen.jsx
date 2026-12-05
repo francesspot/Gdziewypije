@@ -118,6 +118,15 @@ function createRouteEndIcon() {
   })
 }
 
+function isNavPoint(point) {
+  return (
+    point?.lat != null &&
+    point?.lon != null &&
+    Number.isFinite(point.lat) &&
+    Number.isFinite(point.lon)
+  )
+}
+
 function createUserLocationIcon(headingDeg) {
   const rotation = Number.isFinite(headingDeg) ? headingDeg : 0
   const html = `<div class="user-location-marker" role="img" aria-label="Twoja lokalizacja"><div class="user-location-halo"></div><div class="user-location-arrow" style="transform: rotate(${rotation}deg)">${USER_LOCATION_ARROW_MARKUP}</div></div>`
@@ -453,62 +462,90 @@ function MapScreen({
     }
 
     const routeCoords = navigation?.route
-    if (!routeCoords?.length) {
+    const origin = navigation?.origin
+    const dest = navigation?.dest
+    const hasRoute = routeCoords?.length > 0
+    const hasOrigin = isNavPoint(origin)
+    const hasDest = isNavPoint(dest)
+
+    if (!hasRoute && !hasOrigin && !hasDest) {
       return
     }
 
     const layer = L.layerGroup()
-    const polyline = L.polyline(routeCoords, {
-      color: ROUTE_COLOR,
-      weight: 6,
-      opacity: 0.85,
-    })
-    polyline.addTo(layer)
+    let polyline = null
 
-    L.marker(routeCoords[0], {
-      icon: createRouteStartIcon(),
-      interactive: false,
-      zIndexOffset: 500,
-    }).addTo(layer)
-    L.marker(routeCoords[routeCoords.length - 1], {
-      icon: createRouteEndIcon(),
-      interactive: false,
-      zIndexOffset: 500,
-    }).addTo(layer)
+    if (hasRoute) {
+      polyline = L.polyline(routeCoords, {
+        color: ROUTE_COLOR,
+        weight: 6,
+        opacity: 0.85,
+      })
+      polyline.addTo(layer)
+
+      L.marker(routeCoords[0], {
+        icon: createRouteStartIcon(),
+        interactive: false,
+        zIndexOffset: 500,
+      }).addTo(layer)
+      L.marker(routeCoords[routeCoords.length - 1], {
+        icon: createRouteEndIcon(),
+        interactive: false,
+        zIndexOffset: 500,
+      }).addTo(layer)
+    } else {
+      // Ikony startu i celu także przed wyznaczeniem trasy (np. klik na mapie).
+      if (hasOrigin) {
+        L.marker([origin.lat, origin.lon], {
+          icon: createRouteStartIcon(),
+          interactive: false,
+          zIndexOffset: 500,
+        }).addTo(layer)
+      }
+      if (hasDest) {
+        L.marker([dest.lat, dest.lon], {
+          icon: createRouteEndIcon(),
+          interactive: false,
+          zIndexOffset: 500,
+        }).addTo(layer)
+      }
+    }
 
     layer.addTo(map)
     routeLayerRef.current = layer
 
-    // Trasa mieści się w części mapy, której nie zasłania otwarty panel nawigacji
-    const paddingTopLeft = [48, 48]
-    const paddingBottomRight = [48, 48]
-    const navPanel = document.querySelector('.nav-panel.is-open')
-    if (navPanel) {
-      const panelBox = navPanel.getBoundingClientRect()
-      const mapBox = map.getContainer().getBoundingClientRect()
-      // Na komputerze panel od dołu nie ma własnego pudełka (display: contents), więc jego wysokość to 0
-      const sheetBox = navPanel.querySelector('.nav-sheet').getBoundingClientRect()
-      if (sheetBox.height > 0) {
-        // Telefon w pionie: karta z polami zasłania górę mapy, a panel od dołu jej dół
-        const coveredTop = navPanel.querySelector('.nav-route-card').getBoundingClientRect().bottom - mapBox.top
-        const coveredBottom = mapBox.bottom - sheetBox.top
-        if (mapBox.height - coveredTop - coveredBottom > 150) {
-          paddingTopLeft[1] += coveredTop
-          paddingBottomRight[1] += coveredBottom
+    if (polyline) {
+      // Trasa mieści się w części mapy, której nie zasłania otwarty panel nawigacji
+      const paddingTopLeft = [48, 48]
+      const paddingBottomRight = [48, 48]
+      const navPanel = document.querySelector('.nav-panel.is-open')
+      if (navPanel) {
+        const panelBox = navPanel.getBoundingClientRect()
+        const mapBox = map.getContainer().getBoundingClientRect()
+        // Na komputerze panel od dołu nie ma własnego pudełka (display: contents), więc jego wysokość to 0
+        const sheetBox = navPanel.querySelector('.nav-sheet').getBoundingClientRect()
+        if (sheetBox.height > 0) {
+          // Telefon w pionie: karta z polami zasłania górę mapy, a panel od dołu jej dół
+          const coveredTop = navPanel.querySelector('.nav-route-card').getBoundingClientRect().bottom - mapBox.top
+          const coveredBottom = mapBox.bottom - sheetBox.top
+          if (mapBox.height - coveredTop - coveredBottom > 150) {
+            paddingTopLeft[1] += coveredTop
+            paddingBottomRight[1] += coveredBottom
+          }
+        } else if (panelBox.right - mapBox.left > mapBox.width * 0.6) {
+          // Panel na prawie całą szerokość (telefon w poziomie) zasłania górę mapy
+          const coveredTop = panelBox.bottom - mapBox.top
+          // Gdy panel zasłania prawie całą wysokość, trasa zostaje dopasowana do całej mapy
+          if (mapBox.height - coveredTop > 150) {
+            paddingTopLeft[1] += coveredTop
+          }
+        } else {
+          // Węższy panel (komputer) zasłania lewą część mapy
+          paddingTopLeft[0] += panelBox.right - mapBox.left
         }
-      } else if (panelBox.right - mapBox.left > mapBox.width * 0.6) {
-        // Panel na prawie całą szerokość (telefon w poziomie) zasłania górę mapy
-        const coveredTop = panelBox.bottom - mapBox.top
-        // Gdy panel zasłania prawie całą wysokość, trasa zostaje dopasowana do całej mapy
-        if (mapBox.height - coveredTop > 150) {
-          paddingTopLeft[1] += coveredTop
-        }
-      } else {
-        // Węższy panel (komputer) zasłania lewą część mapy
-        paddingTopLeft[0] += panelBox.right - mapBox.left
       }
+      map.fitBounds(polyline.getBounds(), { paddingTopLeft, paddingBottomRight })
     }
-    map.fitBounds(polyline.getBounds(), { paddingTopLeft, paddingBottomRight })
 
     return () => {
       if (map.hasLayer(layer)) {
@@ -518,7 +555,7 @@ function MapScreen({
         routeLayerRef.current = null
       }
     }
-  }, [navigation?.route, mapReady])
+  }, [navigation?.route, navigation?.origin, navigation?.dest, mapReady])
 
   return (
     <section

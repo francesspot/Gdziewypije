@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { getBars } from '../api'
+import { searchAddresses } from '../fetchGeocode'
 import { fetchOsrmRoute } from '../fetchOsrmRoute'
 import { useSheetDrag } from '../useSheetDrag'
 import CloseArrow from './CloseArrow'
@@ -100,6 +101,42 @@ function PillClearIcon() {
 // Przeciągnięcie uchwytu o tyle pikseli zwija albo rozwija panel od dołu
 const SHEET_SWIPE_PX = 50
 
+const ORIGIN_GEOCODE_MS = 300
+
+function barMatchesOriginQuery(bar, lower) {
+  if (bar.name.toLowerCase().includes(lower)) {
+    return true
+  }
+  return Boolean(bar.address && bar.address.toLowerCase().includes(lower))
+}
+
+function mergeOriginSuggestions(barMatches, addresses) {
+  const seen = new Set()
+  const items = []
+  for (const bar of barMatches) {
+    const key = `${Number(bar.latitude).toFixed(5)},${Number(bar.longitude).toFixed(5)}`
+    if (seen.has(key)) {
+      continue
+    }
+    seen.add(key)
+    items.push({ kind: 'bar', bar })
+  }
+  for (const address of addresses) {
+    const key = `${address.lat.toFixed(5)},${address.lon.toFixed(5)}`
+    if (seen.has(key)) {
+      continue
+    }
+    seen.add(key)
+    items.push({
+      kind: 'address',
+      label: address.label,
+      lat: address.lat,
+      lon: address.lon,
+    })
+  }
+  return items
+}
+
 const NavigationPanel = forwardRef(function NavigationPanel(
   {
     open,
@@ -118,10 +155,15 @@ const NavigationPanel = forwardRef(function NavigationPanel(
   const [originText, setOriginText] = useState('')
   const [destText, setDestText] = useState('')
   const [destSuggestions, setDestSuggestions] = useState([])
+  const [originSuggestions, setOriginSuggestions] = useState([])
   const [routeError, setRouteError] = useState('')
   const [validationError, setValidationError] = useState('')
   const [routePending, setRoutePending] = useState(false)
   const destEditingRef = useRef(false)
+  const originEditingRef = useRef(false)
+  const originGeocodeQueryRef = useRef('')
+  const originGeocodeTimerRef = useRef(null)
+  const barsRef = useRef([])
   const wasOpenRef = useRef(false)
   // Panel od dołu na telefonie: zwinięty pokazuje tylko uchwyt i podsumowanie trasy
   const [sheetCollapsed, setSheetCollapsed] = useState(false)
@@ -176,18 +218,48 @@ const NavigationPanel = forwardRef(function NavigationPanel(
   }, [open, barsVersion])
 
   useEffect(() => {
+    barsRef.current = bars
+  }, [bars])
+
+  // Po załadowaniu listy barów odśwież podpowiedzi, jeśli użytkownik już wpisywał start.
+  useEffect(() => {
+    if (!open || !originEditingRef.current) {
+      return
+    }
+    const trimmed = originText.trim()
+    if (trimmed.length < 2) {
+      return
+    }
+    const lower = trimmed.toLowerCase()
+    const barMatches = bars.filter((bar) => barMatchesOriginQuery(bar, lower)).slice(0, 6)
+    setOriginSuggestions((prev) => {
+      const addressPayload = prev
+        .filter((item) => item.kind === 'address')
+        .map((item) => ({ label: item.label, lat: item.lat, lon: item.lon }))
+      return mergeOriginSuggestions(barMatches, addressPayload)
+    })
+  }, [bars, open, originText])
+
+  useEffect(() => {
     if (!open) {
       wasOpenRef.current = false
       destEditingRef.current = false
+      originEditingRef.current = false
+      originGeocodeQueryRef.current = ''
+      if (originGeocodeTimerRef.current != null) {
+        window.clearTimeout(originGeocodeTimerRef.current)
+        originGeocodeTimerRef.current = null
+      }
       return
     }
 
     const justOpened = !wasOpenRef.current
     wasOpenRef.current = true
 
-    setOriginText(navigation.origin?.label ?? '')
-
-    // Pole celu synchronizuje się przy otwarciu panelu lub po wyborze z mapy, nie przy każdym klawiszu.
+    // Pola synchronizują się przy otwarciu panelu lub po wyborze z mapy, nie przy każdym klawiszu.
+    if (justOpened || !originEditingRef.current) {
+      setOriginText(navigation.origin?.label ?? '')
+    }
     if (justOpened || !destEditingRef.current) {
       setDestText(navigation.dest?.label ?? '')
     }
@@ -212,7 +284,93 @@ const NavigationPanel = forwardRef(function NavigationPanel(
       distanceM: null,
       durationS: null,
     }))
+    clearOriginGeocodeTimer()
+    originGeocodeQueryRef.current = ''
+    originEditingRef.current = false
+    setOriginSuggestions([])
     setOriginText('Moja lokalizacja')
+  }
+
+  function clearOriginGeocodeTimer() {
+    if (originGeocodeTimerRef.current != null) {
+      window.clearTimeout(originGeocodeTimerRef.current)
+      originGeocodeTimerRef.current = null
+    }
+  }
+
+  function handleOriginInput(value) {
+    originEditingRef.current = true
+    setOriginText(value)
+    setValidationError('')
+    const trimmed = value.trim()
+    if (trimmed.length < 2) {
+      clearOriginGeocodeTimer()
+      originGeocodeQueryRef.current = ''
+      setOriginSuggestions([])
+      onNavigationChange((prev) => ({
+        ...prev,
+        origin: null,
+        route: null,
+        distanceM: null,
+        durationS: null,
+      }))
+      return
+    }
+
+    const lower = trimmed.toLowerCase()
+    const barMatches = bars.filter((bar) => barMatchesOriginQuery(bar, lower)).slice(0, 6)
+    setOriginSuggestions(mergeOriginSuggestions(barMatches, []))
+
+    const exact = bars.find((bar) => bar.name.toLowerCase() === lower)
+    if (exact) {
+      onNavigationChange((prev) => ({
+        ...prev,
+        origin: { lat: exact.latitude, lon: exact.longitude, label: exact.name },
+      }))
+    } else if (!navigation.origin || navigation.origin.label !== trimmed) {
+      onNavigationChange((prev) => ({
+        ...prev,
+        origin: null,
+        route: null,
+        distanceM: null,
+        durationS: null,
+      }))
+    }
+
+    originGeocodeQueryRef.current = trimmed
+    clearOriginGeocodeTimer()
+    originGeocodeTimerRef.current = window.setTimeout(async () => {
+      const query = trimmed
+      const addresses = await searchAddresses(query)
+      if (originGeocodeQueryRef.current !== query) {
+        return
+      }
+      const latestLower = query.toLowerCase()
+      const latestBars = barsRef.current
+        .filter((bar) => barMatchesOriginQuery(bar, latestLower))
+        .slice(0, 6)
+      setOriginSuggestions(mergeOriginSuggestions(latestBars, addresses))
+    }, ORIGIN_GEOCODE_MS)
+  }
+
+  function pickOriginSuggestion(item) {
+    originEditingRef.current = false
+    clearOriginGeocodeTimer()
+    originGeocodeQueryRef.current = ''
+    const label = item.kind === 'bar' ? item.bar.name : item.label
+    const lat = item.kind === 'bar' ? item.bar.latitude : item.lat
+    const lon = item.kind === 'bar' ? item.bar.longitude : item.lon
+    setOriginText(label)
+    setOriginSuggestions([])
+    setValidationError('')
+    onNavPickTargetChange?.(null)
+    onNavigationChange((prev) => ({
+      ...prev,
+      origin: { lat, lon, label },
+      route: null,
+      distanceM: null,
+      durationS: null,
+    }))
   }
 
   function handleDestInput(value) {
@@ -222,7 +380,13 @@ const NavigationPanel = forwardRef(function NavigationPanel(
     const trimmed = value.trim()
     if (trimmed.length < 2) {
       setDestSuggestions([])
-      onNavigationChange((prev) => ({ ...prev, dest: null }))
+      onNavigationChange((prev) => ({
+        ...prev,
+        dest: null,
+        route: null,
+        distanceM: null,
+        durationS: null,
+      }))
       return
     }
     const lower = trimmed.toLowerCase()
@@ -263,7 +427,11 @@ const NavigationPanel = forwardRef(function NavigationPanel(
   }
 
   function handleSwap() {
+    clearOriginGeocodeTimer()
+    originGeocodeQueryRef.current = ''
+    setOriginSuggestions([])
     destEditingRef.current = false
+    originEditingRef.current = false
     setValidationError('')
     setRouteError('')
     // Teksty pól ustawiane poza funkcją przekazaną do setState, bo ta funkcja nie powinna zmieniać innego stanu.
@@ -293,7 +461,7 @@ const NavigationPanel = forwardRef(function NavigationPanel(
 
     if (!origin?.lat || !origin?.lon) {
       setValidationError(
-        'Ustaw punkt początkowy — użyj lokalizacji na mapie albo zamień punkty z celem, który ma współrzędne.',
+        'Ustaw punkt początkowy — wpisz adres, wybierz bar lub punkt na mapie, albo użyj „Użyj lokalizacji”.',
       )
       return false
     }
@@ -327,10 +495,14 @@ const NavigationPanel = forwardRef(function NavigationPanel(
   }
 
   function handleClearOrigin() {
+    originEditingRef.current = false
+    clearOriginGeocodeTimer()
+    originGeocodeQueryRef.current = ''
     setValidationError('')
     setRouteError('')
     onNavPickTargetChange?.(null)
     setOriginText('')
+    setOriginSuggestions([])
     onNavigationChange((prev) => ({
       ...prev,
       origin: null,
@@ -419,13 +591,21 @@ const NavigationPanel = forwardRef(function NavigationPanel(
                   ]
                     .filter(Boolean)
                     .join(' ')}
-                  type="text"
-                  readOnly
+                  type="search"
                   placeholder="Wybierz punkt początkowy"
                   value={originText}
                   aria-label="Punkt początkowy"
-                  onFocus={() => activatePickTarget('origin')}
+                  onChange={(event) => handleOriginInput(event.target.value)}
+                  onFocus={() => {
+                    activatePickTarget('origin')
+                    if (originText.trim().length >= 2) {
+                      handleOriginInput(originText)
+                    }
+                  }}
                   onClick={() => activatePickTarget('origin')}
+                  onBlur={() => {
+                    window.setTimeout(() => setOriginSuggestions([]), 150)
+                  }}
                 />
                 {showOriginClear ? (
                   <button
@@ -442,10 +622,40 @@ const NavigationPanel = forwardRef(function NavigationPanel(
                   </span>
                 )}
               </div>
-              {navPickTarget === 'origin' ? (
+              {navPickTarget === 'origin' && originSuggestions.length === 0 ? (
                 <p className="nav-pick-hint" role="status">
-                  Kliknij punkt na mapie lub bar.
+                  Wpisz adres, wybierz bar lub kliknij punkt na mapie.
                 </p>
+              ) : null}
+              {originSuggestions.length > 0 ? (
+                <ul className="nav-suggestions" role="listbox">
+                  {originSuggestions.map((item) => {
+                    if (item.kind === 'bar') {
+                      return (
+                        <li key={`bar-${item.bar.id}`}>
+                          <button
+                            type="button"
+                            role="option"
+                            onMouseDown={() => pickOriginSuggestion(item)}
+                          >
+                            {item.bar.name}
+                          </button>
+                        </li>
+                      )
+                    }
+                    return (
+                      <li key={`addr-${item.lat}-${item.lon}`}>
+                        <button
+                          type="button"
+                          role="option"
+                          onMouseDown={() => pickOriginSuggestion(item)}
+                        >
+                          {item.label}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
               ) : null}
               {userPosition ? (
                 <button type="button" className="nav-use-location-btn" onClick={handleUseMyLocation}>

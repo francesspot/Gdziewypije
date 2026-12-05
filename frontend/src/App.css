@@ -1857,8 +1857,8 @@
   background: var(--bg-coaster);
 }
 
-.nav-field-origin .nav-pill-input {
-  cursor: pointer;
+.nav-pill-input::-webkit-search-cancel-button {
+  appearance: none;
 }
 
 .nav-pill-wrap {
