@@ -156,19 +156,30 @@
   text-align: right;
 }
 
+/* Kolumna komunikatów pod przyciskiem konta. Bez z-index i transform, bo te tworzyłyby wspólną warstwę,
+   a każdy komunikat ma własny z-index względem paneli (niżej) */
+.map-messages {
+  position: absolute;
+  top: calc(var(--panel-gap) + 1rem + 3.25rem);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 var(--panel-gap);
+}
+
+/* z-index działa na elementach kolumny flex bez position */
 .map-fetch-error,
 .favorite-error,
 .map-status,
 .map-geo-alert,
 .map-nearby-alert {
-  position: absolute;
-  top: calc(var(--panel-gap) + 1rem + 3.25rem);
-  left: 50%;
   z-index: 5;
-  max-width: min(92%, 22rem);
+  max-width: min(100%, 22rem);
   margin: 0;
   padding: 0.4rem 0.85rem;
-  transform: translateX(-50%);
   border: 2px solid var(--ink-oak);
   border-radius: 12px 18px 14px 16px / 16px 14px 18px 12px;
   background: color-mix(in srgb, var(--bg-foam) 92%, transparent);
@@ -187,12 +198,7 @@
   color: var(--ink-oak);
 }
 
-.map-nearby-alert {
-  top: calc(var(--panel-gap) + 1rem + 5.75rem);
-  color: var(--accent-brick);
-}
-
-/* Nad panelami i okienkiem baru, bo gwiazdka ulubionych jest na liście */
+/* Nad panelami i okienkiem baru, bo gwiazdka ulubionych jest na liście; komunikaty mapy zostają pod panelami */
 .favorite-error {
   z-index: 12;
 }
@@ -809,6 +815,14 @@
 .map-controls .map-locate[data-tooltip]:focus-visible::after {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
+}
+
+/* Na ekranie dotykowym :hover zostaje po dotknięciu, więc podpowiedź nie znikałaby; nazwę przycisku podaje aria-label */
+@media (hover: none) {
+  .map-controls .map-locate[data-tooltip]::before,
+  .map-controls .map-locate[data-tooltip]::after {
+    display: none;
+  }
 }
 
 .map-controls .map-locate svg {
@@ -2310,6 +2324,17 @@
     }
   }
 
+  /* Komunikaty omijają kolumnę kontrolek po prawej (ulubione są na ich wysokości); odstęp z obu stron trzyma je na środku */
+  .map-messages {
+    padding: 0 calc(var(--panel-gap) + 3.25rem);
+  }
+
+  /* Okienko baru zasłania prawie całą mapę, więc komunikaty mapy wracają dopiero po jego zamknięciu, zamiast wystawać
+     spod niego; błąd ulubionych zostaje, bo dotyczy gwiazdki w okienku */
+  .map-screen:has(.bar-popup) .map-messages > :not(.favorite-error) {
+    display: none;
+  }
+
   /* Lista pod przyciskiem konta, obok kolumny kontrolek, więc te zostają dostępne; podpis OpenStreetMap zostaje widoczny */
   .nearby-panel {
     top: calc(var(--panel-gap) + 4.25rem);
@@ -2452,7 +2477,8 @@
     margin-top: 0.25rem;
   }
 
-  /* Warstwa z listą i kontrolkami oraz podpis OpenStreetMap są w części mapy między kartą a panelem od dołu.
+  /* Warstwa z komunikatami, listą i kontrolkami oraz podpis OpenStreetMap są w części mapy między kartą a panelem od dołu.
+     W warstwie wszystko ma te same odstępy co bez nawigacji, więc komunikaty nie wchodzą na przełącznik ocena / cena.
      Wysokości mierzy NavigationPanel; przejście jak w panelu, więc kontrolki przesuwają się razem z nim */
   .app-nav-open .map-overlay {
     top: var(--nav-cover-top);
@@ -2466,11 +2492,6 @@
   .map-overlay,
   .leaflet-bottom {
     transition: bottom 200ms var(--ease-sketch);
-  }
-
-  /* Przycisk konta jest pod kartą, więc lista zaczyna się od góry odsłoniętej części */
-  .app-nav-open .nearby-panel {
-    top: var(--panel-gap);
   }
 }
 

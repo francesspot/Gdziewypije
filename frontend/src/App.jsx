@@ -455,6 +455,8 @@ function App() {
         favoriteIds={favoriteIds}
         barsVersion={barsVersion}
         loggedIn={user != null}
+        // Błąd ulubionych jest w tej samej kolumnie co komunikaty mapy, żeby nie nachodziły na siebie
+        favoriteError={favoriteError}
         navigation={navigation}
         navPickTarget={navPickTarget}
         onNavigationPick={handleNavigationPick}
@@ -477,11 +479,6 @@ function App() {
         >
           {user ? user.display_name : 'Zaloguj'}
         </button>
-      ) : null}
-      {favoriteError ? (
-        <p className="favorite-error" role="alert">
-          {favoriteError}
-        </p>
       ) : null}
       <NavigationPanel
         ref={navigationPanelRef}

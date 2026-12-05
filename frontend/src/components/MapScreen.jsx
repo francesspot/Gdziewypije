@@ -134,6 +134,7 @@ function MapScreen({
   favoriteIds,
   barsVersion,
   loggedIn,
+  favoriteError,
   onSelectBar,
   onToggleFavorite,
   onRate,
@@ -525,31 +526,6 @@ function MapScreen({
       className={['map-screen', navPickTarget ? 'map-nav-pick' : ''].filter(Boolean).join(' ')}
       aria-label="Mapa"
     >
-      {fetchError ? (
-        <p className="map-fetch-error" role="alert">
-          {fetchError}
-        </p>
-      ) : null}
-      {barsLoading ? (
-        <p className="map-status" role="status">
-          Ładowanie barów…
-        </p>
-      ) : null}
-      {noFavoritesVisible ? (
-        <p className="map-status" role="status">
-          Brak ulubionych barów
-        </p>
-      ) : null}
-      {geoAlert ? (
-        <p className="map-geo-alert" role="status">
-          {geoAlert}
-        </p>
-      ) : null}
-      {nearbyError ? (
-        <p className="map-nearby-alert" role="status">
-          {nearbyError}
-        </p>
-      ) : null}
       <div className="map-canvas" ref={mapContainerRef} />
       {selectedBarId != null ? (
         <BarPopup
@@ -567,8 +543,43 @@ function MapScreen({
         />
       ) : null}
       {/* Warstwa nad mapą. W nawigacji na telefonie w pionie obejmuje tylko część mapy między kartą
-          a panelem od dołu, więc lista i kontrolki nie chowają się pod nimi (App.css) */}
+          a panelem od dołu, więc komunikaty, lista i kontrolki nie chowają się pod nimi (App.css) */}
       <div className="map-overlay">
+        {/* Jedna kolumna komunikatów: kilka naraz układa się jeden pod drugim zamiast na sobie.
+            Błąd ulubionych jest pierwszy, bo jako jedyny jest nad panelami i okienkiem baru; komunikaty mapy
+            pod otwartą listą nie przesuwają go wtedy w dół */}
+        <div className="map-messages">
+          {favoriteError ? (
+            <p className="favorite-error" role="alert">
+              {favoriteError}
+            </p>
+          ) : null}
+          {fetchError ? (
+            <p className="map-fetch-error" role="alert">
+              {fetchError}
+            </p>
+          ) : null}
+          {barsLoading ? (
+            <p className="map-status" role="status">
+              Ładowanie barów…
+            </p>
+          ) : null}
+          {noFavoritesVisible ? (
+            <p className="map-status" role="status">
+              Brak ulubionych barów
+            </p>
+          ) : null}
+          {geoAlert ? (
+            <p className="map-geo-alert" role="status">
+              {geoAlert}
+            </p>
+          ) : null}
+          {nearbyError ? (
+            <p className="map-nearby-alert" role="status">
+              {nearbyError}
+            </p>
+          ) : null}
+        </div>
         <NearbyList
           open={nearbyOpen}
           bars={nearbyBars}
