@@ -185,7 +185,7 @@ W katalogu `backend/`, z aktywnym środowiskiem:
 pytest
 ```
 
-Większość testów wymaga działającej bazy z wgranym `01_schema.sql`. Testy same dodają potrzebne bary, napoje i konta, a po sobie je usuwają, więc dane testowe z `03_testdata.sql` nie są potrzebne. Bez bazy przechodzą tylko testy, które się z nią nie łączą (np. parsowanie odpowiedzi Overpass).
+Testy sprawdzają rdzeń projektu z raportu etapu 2: transakcje T1–T5, zapytania Q1–Q3, zapis hasła jako hash, dostęp do ścieżek administratora tylko dla roli `admin` i import barów z OSM bez duplikatów. Wszystkie wymagają działającej bazy z wgranym `01_schema.sql`. Testy same dodają potrzebne bary, napoje i konta, a po sobie je usuwają, więc dane testowe z `03_testdata.sql` nie są potrzebne.
 
 ## Typowe problemy
 
