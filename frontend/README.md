@@ -23,6 +23,8 @@ npm run lint      # oxlint
 
 Frontend wysyła żądania na `/api/...`, a serwer Vite przekazuje je do backendu na `http://127.0.0.1:8000` bez prefiksu `/api` (proxy w `vite.config.js`). Przeglądarka rozmawia więc tylko z jednym adresem i backend nie potrzebuje ustawień CORS.
 
+Tak samo działa drugie proxy: `/nominatim/...` → `https://nominatim.openstreetmap.org` dla podpowiedzi adresów w nawigacji. Przez proxy żądania mają wymagany przez Nominatim nagłówek `User-Agent` i nie trafiają na ograniczenia CORS.
+
 Adres API można zmienić zmienną `VITE_API_BASE_URL` w `frontend/.env` (wzór w `.env.example`). Bez pliku `.env` używane jest `/api`.
 
 ## Uruchomienie na telefonie
@@ -50,6 +52,8 @@ Vite wypisuje adresy w sieci lokalnej („Network”). Na telefonie podłączony
 | `topPodium.js` | Liczba kufli dla miejsc w TOP |
 | `geoDistance.js` | Odległość między dwoma punktami (wzór haversine) i jej zapis w m / km |
 | `fetchOsrmRoute.js` | Trasa pieszo lub samochodem z publicznych serwerów OSRM |
+| `fetchGeocode.js` | Podpowiedzi adresów z Nominatim (przez proxy `/nominatim`) |
+| `useSheetDrag.js` | Hook do przeciągania panelu w pionie palcem: zwijanie nawigacji i zamykanie okienka baru na telefonie |
 
 Komponenty w `src/components/`:
 
@@ -57,11 +61,11 @@ Komponenty w `src/components/`:
 |---|---|
 | `MapScreen` | Mapa z markerami, przełącznik cena / ocena, filtr ulubionych, lokalizacja i trasa |
 | `BarPopup`, `RatingStars`, `FavoriteStar`, `PriceReportForm` | Okienko baru: ocena, ceny, potwierdzanie i zgłaszanie ceny, ulubione |
-| `LeftToolRail` | Lewy pasek z przyciskami Nawigacja, Lista i TOP |
+| `LeftToolRail` | Pasek z przyciskami Nawigacja, Lista i TOP: na komputerze po lewej, na telefonie na dole z podpisami |
 | `ListPanel` | Ranking z wyszukiwarką i sekcją „Bez ocen” |
 | `TopPanel`, `BeerStackColumn`, `BeerMugIcon` | TOP miesiąca jako stosy kufli |
 | `NearbyList` | Bary w pobliżu posortowane po odległości |
-| `NavigationPanel` | Wyznaczanie trasy do baru |
+| `NavigationPanel` | Wyznaczanie trasy do baru; na telefonie w pionie karta z polami u góry i panel wysuwany od dołu |
 | `AccountPanel`, `LoginForm`, `RegisterForm`, `FormField` | Konto: logowanie, rejestracja, wylogowanie |
 | `AdminPanel`, `AdminBars`, `AdminBarForm`, `AdminDrinks`, `AdminDrinkForm` | Panel administratora |
 | `CloseArrow`, `icons/` | Ikony SVG |

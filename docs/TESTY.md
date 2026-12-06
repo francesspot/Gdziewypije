@@ -50,7 +50,7 @@ Ranking sortuje bary według oceny ważonej `(suma ocen + 5·3) / (liczba ocen +
 
 | # | Krok | Oczekiwany wynik |
 |---|---|---|
-| 1 | Otworzyć Listę (ikona listy w lewym pasku). | Ranking „Najlepsze”: 1. Pod Ratuszem 4.6, 2. Bar Odrzański 4.5, 3. Zielony Kufel 4.0, 4. Daleka Przystań 4.5, 5. Piwnica Kupiecka 5.0, 6. Nocny Szlak 2.7. W sekcji „Bez ocen”: Kameralna. |
+| 1 | Otworzyć Listę (przycisk „Lista” na pasku narzędzi: na komputerze po lewej, na telefonie na dole ekranu). | Ranking „Najlepsze”: 1. Pod Ratuszem 4.6, 2. Bar Odrzański 4.5, 3. Zielony Kufel 4.0, 4. Daleka Przystań 4.5, 5. Piwnica Kupiecka 5.0, 6. Nocny Szlak 2.7. W sekcji „Bez ocen”: Kameralna. |
 | 2 | Porównać Piwnicę Kupiecką z Pod Ratuszem. | Piwnica Kupiecka ma jedną ocenę 5 i średnią 5.0, ale jest na 5. miejscu, poniżej Pod Ratuszem z ośmioma ocenami (HU.03). |
 | 3 | Sprawdzić, czy na liście jest Zamknięty Lokal. | Nie ma go, bo jest wyłączony (`is_active = false`). |
 | 4 | Kliknąć „Najgorsze”. | Odwrócona kolejność: Nocny Szlak na górze. Numery miejsc zostają takie same (6., 5., …, 1.). |
@@ -77,7 +77,7 @@ Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany.
 
 ## TS.04 Zgłoszenie i potwierdzenie ceny
 
-Powiązanie: WB.06, WB.07, WF.04, WF.10–WF.13, HU.06, HU.07, PU.02 (T2), PU.03 (T3).
+Powiązanie: WB.06, WB.07, WF.04, WF.10–WF.13, HU.06, HU.07, PU.02 (T2), PU.03 (T3). Krok 6 sprawdza zmianę względem PU.03 opisaną w [`README.md`](README.md#zmiany-względem-raportów).
 
 Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany.
 
@@ -88,14 +88,15 @@ Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany.
 | 3 | Zalogować się kontem A, w okienku Kameralnej otworzyć formularz ceny (jeśli się zamknął), wybrać „Piwo lane 500 ml”, wpisać `0` i kliknąć „Zapisz cenę”. | Pod ceną: „Cena musi być większa od 0”. Nic się nie zapisuje (PU.02, 3a, WF.11). |
 | 4 | Zmienić cenę na `14,50` i kliknąć „Zapisz cenę”. | Komunikat „Cena zapisana (+5 pkt)”, a na liście cen w okienku „Piwo lane 500 ml” z kwotą „14,50 zł”. Marker Kameralnej w trybie cen pokazuje „14,50 zł” (PU.02, 5). |
 | 5 | Sprawdzić punkty w konsoli SQL (zapytanie z sekcji „Przygotowanie”). | `tester1@test.pl`: 5 punktów (T2). |
-| 6 | Wylogować się, zalogować kontem B, otworzyć Kameralną i przy cenie piwa kliknąć „Zgadza się”. | Komunikat „Cena potwierdzona (+1 pkt)” (PU.03, 3). |
-| 7 | Kliknąć „Zgadza się” jeszcze raz. | Błąd „Ta cena została już potwierdzona z tego konta” (PU.03, 2a). |
-| 8 | Otworzyć Zielony Kufel. | Przy cenie „Piwo lane 500 ml” (11,00 zł) jest etykieta „do weryfikacji”, bo cena nie ma potwierdzenia od 120 dni (WF.13). |
-| 9 | Przy tej cenie kliknąć „Zgadza się”. | Komunikat „Cena potwierdzona (+1 pkt)”, a etykieta „do weryfikacji” znika (PU.03, 4). |
-| 10 | Sprawdzić punkty w konsoli SQL. | `tester1@test.pl`: 5, `tester2@test.pl`: 2 (T3). |
-| 11 | W Kameralnej przy cenie piwa kliknąć „Inna cena”. | Komunikat „Zapisano zgłoszenie zmiany ceny. Podaj nową cenę poniżej.”, a formularz ma już wybrane „Piwo lane 500 ml” (PU.03, 2b). |
-| 12 | Wpisać `15,00` i kliknąć „Zapisz cenę”. | „Cena zapisana (+5 pkt)”, okienko i marker pokazują 15,00 zł, bo aktualna cena to najnowszy wpis. Konto B ma teraz 7 punktów. |
-| 13 | Wylogować się. | — |
+| 6 | Przy cenie piwa w Kameralnej kliknąć „Zgadza się” (konto A jest autorem tej ceny). | Błąd „Nie można potwierdzić własnej ceny”, a konto A dalej ma 5 punktów, bo zgłoszenie liczy się jako potwierdzenie autora. |
+| 7 | Wylogować się, zalogować kontem B, otworzyć Kameralną i przy cenie piwa kliknąć „Zgadza się”. | Komunikat „Cena potwierdzona (+1 pkt)” (PU.03, 3). |
+| 8 | Kliknąć „Zgadza się” jeszcze raz. | Błąd „Ta cena została już potwierdzona z tego konta” (PU.03, 2a). |
+| 9 | Otworzyć Zielony Kufel. | Przy cenie „Piwo lane 500 ml” (11,00 zł) jest etykieta „do weryfikacji”, bo cena nie ma potwierdzenia od 120 dni (WF.13). |
+| 10 | Przy tej cenie kliknąć „Zgadza się”. | Komunikat „Cena potwierdzona (+1 pkt)”, a etykieta „do weryfikacji” znika (PU.03, 4). |
+| 11 | Sprawdzić punkty w konsoli SQL. | `tester1@test.pl`: 5, `tester2@test.pl`: 2 (T3). |
+| 12 | W Kameralnej przy cenie piwa kliknąć „Inna cena”. | Komunikat „Zapisano zgłoszenie zmiany ceny. Podaj nową cenę poniżej.”, a formularz ma już wybrane „Piwo lane 500 ml” (PU.03, 2b). |
+| 13 | Wpisać `15,00` i kliknąć „Zapisz cenę”. | „Cena zapisana (+5 pkt)”, okienko i marker pokazują 15,00 zł, bo aktualna cena to najnowszy wpis. Konto B ma teraz 7 punktów. |
+| 14 | Wylogować się. | — |
 
 ## Wyniki
 

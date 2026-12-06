@@ -30,11 +30,11 @@ The interface is in Polish; labels below are given in Polish with an English exp
 - **Lista** (list): ranking by weighted rating ("Najlepsze" / "Najgorsze", best / worst), a "Bez ocen" (not rated) section and search by name.
 - **TOP**: the three most popular bars of the current month shown as stacks of beer mugs.
 - **W pobliżu** (nearby): bars within a radius of the user's location, sorted by distance. Without location permission the app keeps working.
-- **Nawigacja** (navigation): a walking or driving route to the selected bar.
+- **Nawigacja** (navigation): a walking or driving route to the selected bar. The starting point is your location, a bar or an address suggested by OpenStreetMap (Nominatim).
 - **Konto** (account): sign-up, log-in and log-out.
 - **Panel administratora** (admin panel, `admin` role only): adding, editing and disabling bars and drinks.
 
-On phones the panels take up the whole screen, and the app works in both portrait and landscape.
+On phones the bar with the TOP, Nawigacja and Lista buttons sits at the bottom of the screen, and the same button opens and closes its panel. In portrait, navigation shows the route fields at the top of the map and the rest in a bottom sheet, and the bar popup closes by swiping its header down. The app works in both portrait and landscape.
 
 ## 🚀 Getting started from scratch
 
@@ -43,7 +43,7 @@ On phones the panels take up the whole screen, and the app works in both portrai
 - Docker Desktop (Windows, macOS) or Docker Engine with Docker Compose (Linux) – PostgreSQL 18 + PostGIS database
 - Python 3.11 or newer – backend
 - Node.js 20.19+ or 22.12+ – frontend
-- Internet access – map tiles, bar import and route planning
+- Internet access – map tiles, bar import, address search and route planning
 
 Commands are given for Windows (`cmd`). On Linux and macOS use `cp` instead of `copy`, `python3` instead of `python`, and activate the environment with `source .venv/bin/activate`.
 

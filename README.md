@@ -28,11 +28,11 @@ Aplikacja webowa do szukania barów we Wrocławiu, która zbiera w jednym miejsc
 - **Lista**: ranking według oceny ważonej („Najlepsze” / „Najgorsze”), sekcja „Bez ocen” i wyszukiwarka po nazwie.
 - **TOP**: trzy najpopularniejsze bary bieżącego miesiąca jako stosy kufli.
 - **W pobliżu**: bary w promieniu od lokalizacji użytkownika, posortowane po odległości. Bez zgody na lokalizację aplikacja działa dalej.
-- **Nawigacja**: trasa pieszo albo samochodem do wybranego baru.
+- **Nawigacja**: trasa pieszo albo samochodem do wybranego baru. Start to własna lokalizacja, bar albo adres z podpowiedzi OpenStreetMap (Nominatim).
 - **Konto**: rejestracja, logowanie i wylogowanie.
 - **Panel administratora** (tylko rola `admin`): dodawanie, edycja i wyłączanie barów i napojów.
 
-Na telefonie panele zajmują cały ekran, a aplikacja działa w pionie i w poziomie.
+Na telefonie pasek z przyciskami TOP, Nawigacja i Lista jest na dole ekranu, a panel otwiera się i zamyka tym samym przyciskiem. W pionie nawigacja ma pola trasy u góry mapy i resztę w panelu wysuwanym od dołu, a okienko baru zamyka się przesunięciem nagłówka w dół. Aplikacja działa w pionie i w poziomie.
 
 ## 🚀 Uruchomienie od zera
 
@@ -41,7 +41,7 @@ Na telefonie panele zajmują cały ekran, a aplikacja działa w pionie i w pozio
 - Docker Desktop (Windows, macOS) albo Docker Engine z Docker Compose (Linux) – baza PostgreSQL 18 + PostGIS
 - Python 3.11 lub nowszy – backend
 - Node.js 20.19+ lub 22.12+ – frontend
-- Dostęp do internetu – kafelki mapy, import barów i wyznaczanie tras
+- Dostęp do internetu – kafelki mapy, import barów, wyszukiwanie adresów i wyznaczanie tras
 
 Komendy podane są dla Windows (`cmd`). Na Linuksie i macOS zamiast `copy` używa się `cp`, zamiast `python` – `python3`, a środowisko aktywuje się przez `source .venv/bin/activate`.
 
