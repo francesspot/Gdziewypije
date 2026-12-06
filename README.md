@@ -111,7 +111,7 @@ Po odświeżeniu strony w oknie konta pojawia się przycisk „Panel administrat
 
 ## 🧪 Testy
 
-- Backend: `pytest` w katalogu `backend/` z aktywnym środowiskiem (większość testów wymaga działającej bazy z `01_schema.sql`).
+- Backend: `pytest` w katalogu `backend/` z aktywnym środowiskiem (testy wymagają działającej bazy z `01_schema.sql`).
 - Frontend: `npm run lint` i `npm run build` w katalogu `frontend/`.
 - Ręczne scenariusze testowe (rejestracja, ranking, ocena, zgłoszenie i potwierdzenie ceny): [`docs/TESTY.md`](docs/TESTY.md).
 

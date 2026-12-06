@@ -113,7 +113,7 @@ After refreshing the page, the account window shows a "Panel administratora" (ad
 
 ## 🧪 Tests
 
-- Backend: `pytest` in the `backend/` directory with the environment active (most tests need a running database with `01_schema.sql`).
+- Backend: `pytest` in the `backend/` directory with the environment active (the tests need a running database with `01_schema.sql`).
 - Frontend: `npm run lint` and `npm run build` in the `frontend/` directory.
 - Manual test scenarios (sign-up, ranking, rating, price submission and confirmation): [`docs/TESTY.md`](docs/TESTY.md) (in Polish).
 
