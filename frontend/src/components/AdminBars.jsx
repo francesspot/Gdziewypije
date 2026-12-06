@@ -113,23 +113,25 @@ function AdminBars({ onChanged }) {
                 {bar.is_active ? '' : ' · wyłączony'}
               </span>
             </div>
-            <button
-              className="admin-action"
-              type="button"
-              onClick={() => setEditing(bar)}
-              aria-label={`Edytuj ${bar.name}`}
-            >
-              Edytuj
-            </button>
-            <button
-              className="admin-action"
-              type="button"
-              disabled={savingId === bar.id}
-              onClick={() => toggleActive(bar)}
-              aria-label={bar.is_active ? `Wyłącz ${bar.name}` : `Włącz ${bar.name}`}
-            >
-              {bar.is_active ? 'Wyłącz' : 'Włącz'}
-            </button>
+            <div className="admin-row-actions">
+              <button
+                className="admin-action"
+                type="button"
+                onClick={() => setEditing(bar)}
+                aria-label={`Edytuj ${bar.name}`}
+              >
+                Edytuj
+              </button>
+              <button
+                className="admin-action"
+                type="button"
+                disabled={savingId === bar.id}
+                onClick={() => toggleActive(bar)}
+                aria-label={bar.is_active ? `Wyłącz ${bar.name}` : `Włącz ${bar.name}`}
+              >
+                {bar.is_active ? 'Wyłącz' : 'Włącz'}
+              </button>
+            </div>
           </li>
         ))}
       </ul>

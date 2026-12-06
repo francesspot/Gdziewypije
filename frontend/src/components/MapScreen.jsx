@@ -118,6 +118,15 @@ function createRouteEndIcon() {
   })
 }
 
+function isNavPoint(point) {
+  return (
+    point?.lat != null &&
+    point?.lon != null &&
+    Number.isFinite(point.lat) &&
+    Number.isFinite(point.lon)
+  )
+}
+
 function createUserLocationIcon(headingDeg) {
   const rotation = Number.isFinite(headingDeg) ? headingDeg : 0
   const html = `<div class="user-location-marker" role="img" aria-label="Twoja lokalizacja"><div class="user-location-halo"></div><div class="user-location-arrow" style="transform: rotate(${rotation}deg)">${USER_LOCATION_ARROW_MARKUP}</div></div>`
@@ -134,6 +143,7 @@ function MapScreen({
   favoriteIds,
   barsVersion,
   loggedIn,
+  favoriteError,
   onSelectBar,
   onToggleFavorite,
   onRate,
@@ -159,6 +169,8 @@ function MapScreen({
   const [bars, setBars] = useState([])
   const [mode, setMode] = useState('rating')
   const [fetchError, setFetchError] = useState('')
+  // Tylko pierwsze pobranie; odświeżenie po zapisie w panelu administratora zostawia widoczne markery
+  const [barsLoading, setBarsLoading] = useState(true)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [geoPending, setGeoPending] = useState(false)
   const [geoAlert, setGeoAlert] = useState('')
@@ -359,10 +371,12 @@ function MapScreen({
         }
         setFetchError('')
         setBars(fetchedBars)
+        setBarsLoading(false)
       })
       .catch((err) => {
         if (!cancelled) {
           setFetchError(err.message)
+          setBarsLoading(false)
         }
       })
 
@@ -449,32 +463,90 @@ function MapScreen({
     }
 
     const routeCoords = navigation?.route
-    if (!routeCoords?.length) {
+    const origin = navigation?.origin
+    const dest = navigation?.dest
+    const hasRoute = routeCoords?.length > 0
+    const hasOrigin = isNavPoint(origin)
+    const hasDest = isNavPoint(dest)
+
+    if (!hasRoute && !hasOrigin && !hasDest) {
       return
     }
 
     const layer = L.layerGroup()
-    const polyline = L.polyline(routeCoords, {
-      color: ROUTE_COLOR,
-      weight: 6,
-      opacity: 0.85,
-    })
-    polyline.addTo(layer)
+    let polyline = null
 
-    L.marker(routeCoords[0], {
-      icon: createRouteStartIcon(),
-      interactive: false,
-      zIndexOffset: 500,
-    }).addTo(layer)
-    L.marker(routeCoords[routeCoords.length - 1], {
-      icon: createRouteEndIcon(),
-      interactive: false,
-      zIndexOffset: 500,
-    }).addTo(layer)
+    if (hasRoute) {
+      polyline = L.polyline(routeCoords, {
+        color: ROUTE_COLOR,
+        weight: 6,
+        opacity: 0.85,
+      })
+      polyline.addTo(layer)
+
+      L.marker(routeCoords[0], {
+        icon: createRouteStartIcon(),
+        interactive: false,
+        zIndexOffset: 500,
+      }).addTo(layer)
+      L.marker(routeCoords[routeCoords.length - 1], {
+        icon: createRouteEndIcon(),
+        interactive: false,
+        zIndexOffset: 500,
+      }).addTo(layer)
+    } else {
+      // Ikony startu i celu także przed wyznaczeniem trasy (np. klik na mapie).
+      if (hasOrigin) {
+        L.marker([origin.lat, origin.lon], {
+          icon: createRouteStartIcon(),
+          interactive: false,
+          zIndexOffset: 500,
+        }).addTo(layer)
+      }
+      if (hasDest) {
+        L.marker([dest.lat, dest.lon], {
+          icon: createRouteEndIcon(),
+          interactive: false,
+          zIndexOffset: 500,
+        }).addTo(layer)
+      }
+    }
 
     layer.addTo(map)
     routeLayerRef.current = layer
-    map.fitBounds(polyline.getBounds(), { padding: [48, 48] })
+
+    if (polyline) {
+      // Trasa mieści się w części mapy, której nie zasłania otwarty panel nawigacji
+      const paddingTopLeft = [48, 48]
+      const paddingBottomRight = [48, 48]
+      const navPanel = document.querySelector('.nav-panel.is-open')
+      if (navPanel) {
+        const panelBox = navPanel.getBoundingClientRect()
+        const mapBox = map.getContainer().getBoundingClientRect()
+        // Na komputerze panel od dołu nie ma własnego pudełka (display: contents), więc jego wysokość to 0
+        const sheetBox = navPanel.querySelector('.nav-sheet').getBoundingClientRect()
+        if (sheetBox.height > 0) {
+          // Telefon w pionie: karta z polami zasłania górę mapy, a panel od dołu jej dół
+          const coveredTop = navPanel.querySelector('.nav-route-card').getBoundingClientRect().bottom - mapBox.top
+          const coveredBottom = mapBox.bottom - sheetBox.top
+          if (mapBox.height - coveredTop - coveredBottom > 150) {
+            paddingTopLeft[1] += coveredTop
+            paddingBottomRight[1] += coveredBottom
+          }
+        } else if (panelBox.right - mapBox.left > mapBox.width * 0.6) {
+          // Panel na prawie całą szerokość (telefon w poziomie) zasłania górę mapy
+          const coveredTop = panelBox.bottom - mapBox.top
+          // Gdy panel zasłania prawie całą wysokość, trasa zostaje dopasowana do całej mapy
+          if (mapBox.height - coveredTop > 150) {
+            paddingTopLeft[1] += coveredTop
+          }
+        } else {
+          // Węższy panel (komputer) zasłania lewą część mapy
+          paddingTopLeft[0] += panelBox.right - mapBox.left
+        }
+      }
+      map.fitBounds(polyline.getBounds(), { paddingTopLeft, paddingBottomRight })
+    }
 
     return () => {
       if (map.hasLayer(layer)) {
@@ -484,40 +556,14 @@ function MapScreen({
         routeLayerRef.current = null
       }
     }
-  }, [navigation?.route, mapReady])
+  }, [navigation?.route, navigation?.origin, navigation?.dest, mapReady])
 
   return (
     <section
       className={['map-screen', navPickTarget ? 'map-nav-pick' : ''].filter(Boolean).join(' ')}
       aria-label="Mapa"
     >
-      {fetchError ? (
-        <p className="map-fetch-error" role="alert">
-          {fetchError}
-        </p>
-      ) : null}
-      {noFavoritesVisible ? (
-        <p className="map-status" role="status">
-          Brak ulubionych barów
-        </p>
-      ) : null}
-      {geoAlert ? (
-        <p className="map-geo-alert" role="status">
-          {geoAlert}
-        </p>
-      ) : null}
-      {nearbyError ? (
-        <p className="map-nearby-alert" role="status">
-          {nearbyError}
-        </p>
-      ) : null}
       <div className="map-canvas" ref={mapContainerRef} />
-      <NearbyList
-        open={nearbyOpen}
-        bars={nearbyBars}
-        onSelectBar={onSelectBar}
-        onClose={() => setNearbyOpen(false)}
-      />
       {selectedBarId != null ? (
         <BarPopup
           key={selectedBarId}
@@ -533,80 +579,141 @@ function MapScreen({
           onClose={() => onSelectBar(null)}
         />
       ) : null}
-      <div className="map-controls" aria-label="Kontrolki mapy">
-        <div className="map-mode-toggle" role="group" aria-label="Cena lub ocena">
-          <button
-            type="button"
-            className="map-mode-toggle-btn"
-            aria-pressed={mode === 'rating'}
-            aria-label="Pokaż oceny"
-            onClick={() => setMode('rating')}
-          >
-            <svg className="map-mode-toggle-star" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="map-mode-toggle-btn"
-            aria-pressed={mode === 'price'}
-            aria-label="Pokaż ceny piwa lanego 500 ml"
-            title="Ceny piwa lanego 500 ml"
-            onClick={() => setMode('price')}
-          >
-            <svg className="map-mode-toggle-dollar" viewBox="0 0 24 24" aria-hidden="true">
-              <text
-                x="12"
-                y="18"
-                textAnchor="middle"
-                fontSize="18"
-                fontFamily="Inter, sans-serif"
-                fontWeight="700"
-                fill="currentColor"
-              >
-                $
-              </text>
-            </svg>
-          </button>
+      {/* Warstwa nad mapą. W nawigacji na telefonie w pionie obejmuje tylko część mapy między kartą
+          a panelem od dołu, więc komunikaty, lista i kontrolki nie chowają się pod nimi (App.css) */}
+      <div className="map-overlay">
+        {/* Jedna kolumna komunikatów: kilka naraz układa się jeden pod drugim zamiast na sobie.
+            Błąd ulubionych jest pierwszy, bo jako jedyny jest nad panelami i okienkiem baru; komunikaty mapy
+            pod otwartą listą nie przesuwają go wtedy w dół */}
+        <div className="map-messages">
+          {favoriteError ? (
+            <p className="favorite-error" role="alert">
+              {favoriteError}
+            </p>
+          ) : null}
+          {fetchError ? (
+            <p className="map-fetch-error" role="alert">
+              {fetchError}
+            </p>
+          ) : null}
+          {barsLoading ? (
+            <p className="map-status" role="status">
+              Ładowanie barów…
+            </p>
+          ) : null}
+          {noFavoritesVisible ? (
+            <p className="map-status" role="status">
+              Brak ulubionych barów
+            </p>
+          ) : null}
+          {geoAlert ? (
+            <p className="map-geo-alert" role="status">
+              {geoAlert}
+            </p>
+          ) : null}
+          {nearbyError ? (
+            <p className="map-nearby-alert" role="status">
+              {nearbyError}
+            </p>
+          ) : null}
         </div>
-        <button
-          className="map-favorites"
-          type="button"
-          aria-pressed={showOnlyFavorites}
-          aria-label="Pokaż tylko ulubione"
-          title="Tylko ulubione"
-          // Ulubione ma tylko zalogowany użytkownik, więc gość trafia do logowania
-          onClick={() => (loggedIn ? setOnlyFavorites((current) => !current) : onRequireLogin())}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M12 3.2 14.6 8.8 20.8 9.4 16.2 13.6 17.6 19.8 12 16.8 6.4 19.8 7.8 13.6 3.2 9.4 9.4 8.8 Z"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-        <button type="button" aria-label="Przybliż" onClick={() => mapRef.current?.zoomIn()}>
-          +
-        </button>
-        <button type="button" aria-label="Oddal" onClick={() => mapRef.current?.zoomOut()}>
-          −
-        </button>
-        <button
-          className="map-locate"
-          type="button"
-          aria-label="Pokaż swoją lokalizację"
-          data-tooltip="Pokaż swoją lokalizację"
-          aria-busy={geoPending || undefined}
-          disabled={geoPending}
-          onClick={handleLocate}
-        >
-          <LocateCrosshairIcon />
-        </button>
+        <NearbyList
+          open={nearbyOpen}
+          bars={nearbyBars}
+          onSelectBar={onSelectBar}
+          onClose={() => setNearbyOpen(false)}
+        />
+        <div className="map-controls" aria-label="Kontrolki mapy">
+          {/* Na telefonie grupy są rozdzielone jak w aplikacjach z mapami: u góry to, co pokazuje mapa,
+              na dole przybliżenie i lokalizacja */}
+          <div className="map-controls-group">
+            <div className="map-mode-toggle" role="group" aria-label="Cena lub ocena">
+              <button
+                type="button"
+                className="map-mode-toggle-btn"
+                aria-pressed={mode === 'rating'}
+                aria-label="Pokaż oceny"
+                onClick={() => setMode('rating')}
+              >
+                <svg className="map-mode-toggle-star" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="map-mode-toggle-btn"
+                aria-pressed={mode === 'price'}
+                aria-label="Pokaż ceny piwa lanego 500 ml"
+                title="Ceny piwa lanego 500 ml"
+                onClick={() => setMode('price')}
+              >
+                <svg className="map-mode-toggle-dollar" viewBox="0 0 24 24" aria-hidden="true">
+                  <text
+                    x="12"
+                    y="18"
+                    textAnchor="middle"
+                    fontSize="18"
+                    fontFamily="Inter, sans-serif"
+                    fontWeight="700"
+                    fill="currentColor"
+                  >
+                    $
+                  </text>
+                </svg>
+              </button>
+            </div>
+            <button
+              className="map-favorites"
+              type="button"
+              aria-pressed={showOnlyFavorites}
+              aria-label="Pokaż tylko ulubione"
+              title="Tylko ulubione"
+              // Ulubione ma tylko zalogowany użytkownik, więc gość trafia do logowania
+              onClick={() => (loggedIn ? setOnlyFavorites((current) => !current) : onRequireLogin())}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3.2 14.6 8.8 20.8 9.4 16.2 13.6 17.6 19.8 12 16.8 6.4 19.8 7.8 13.6 3.2 9.4 9.4 8.8 Z"
+                  strokeWidth="2.5"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <div className="map-controls-group">
+            <button
+              className="map-zoom"
+              type="button"
+              aria-label="Przybliż"
+              onClick={() => mapRef.current?.zoomIn()}
+            >
+              +
+            </button>
+            <button
+              className="map-zoom"
+              type="button"
+              aria-label="Oddal"
+              onClick={() => mapRef.current?.zoomOut()}
+            >
+              −
+            </button>
+            <button
+              className="map-locate"
+              type="button"
+              aria-label="Pokaż swoją lokalizację"
+              data-tooltip="Pokaż swoją lokalizację"
+              aria-busy={geoPending || undefined}
+              disabled={geoPending}
+              onClick={handleLocate}
+            >
+              <LocateCrosshairIcon />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   )
