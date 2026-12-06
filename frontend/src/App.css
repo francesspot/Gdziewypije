@@ -2195,6 +2195,16 @@
     grid-template-columns: auto 1fr auto;
   }
 
+  /* Widoki przełącza dolny pasek, a ponowne dotknięcie aktywnego przycisku wraca do mapy,
+     więc strzałki powrotu i przyciski „Lista” / „TOP” w nagłówkach paneli są zbędne */
+  .list-header > .close-button,
+  .nav-header-row > .close-button,
+  .panel-switch-button,
+  .top-header .panel-nav-row,
+  .top-header .top-divider {
+    display: none;
+  }
+
   .account-header h1 {
     font-size: 2rem;
   }
@@ -2395,19 +2405,10 @@
     box-shadow: 0 2px 0 var(--ink-oak);
   }
 
-  /* Tytuł i linia zabierałyby miejsce mapie; nazwę panelu czytnikowi ekranu podaje aria-label */
-  .nav-header-row h1,
-  .nav-header .top-divider {
+  /* Bez strzałki powrotu nagłówek zawierałby tylko tytuł i linię, które zabierałyby miejsce mapie;
+     nazwę panelu czytnikowi ekranu podaje aria-label */
+  .nav-header {
     display: none;
-  }
-
-  .nav-header-row {
-    display: block;
-    min-height: 0;
-  }
-
-  .nav-route-card .close-button {
-    width: 2.75rem;
   }
 
   .nav-route-card .nav-route-block {
