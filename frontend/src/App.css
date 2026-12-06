@@ -547,10 +547,11 @@
   overflow: hidden;
 }
 
+/* Obok kolumny kontrolek; odstęp od najszerszego elementu kolumny, przełącznika ocena / cena (ok. 5.35rem), i 0.5rem przerwy */
 .nearby-panel {
   position: absolute;
   top: var(--panel-gap);
-  right: calc(var(--panel-gap) + 3.25rem);
+  right: calc(var(--panel-gap) + 5.35rem + 0.5rem);
   bottom: 5.5rem;
   z-index: 2;
   display: flex;
@@ -1175,7 +1176,9 @@
   box-shadow: 2px 2px 0px var(--ink-oak);
 }
 
-.search input::-webkit-search-cancel-button {
+/* Pola mają własną ikonę lupy albo przycisk czyszczenia, więc krzyżyk przeglądarki w polu typu search byłby drugi */
+.search input::-webkit-search-cancel-button,
+.nav-pill-input::-webkit-search-cancel-button {
   appearance: none;
 }
 
@@ -2335,9 +2338,11 @@
     display: none;
   }
 
-  /* Lista pod przyciskiem konta, obok kolumny kontrolek, więc te zostają dostępne; podpis OpenStreetMap zostaje widoczny */
+  /* Lista pod przyciskiem konta, obok kolumny kontrolek, więc te zostają dostępne; podpis OpenStreetMap zostaje widoczny.
+     Przełącznik ocena / cena jest tu nad listą, więc wystarcza odstęp od wąskiej kolumny przycisków */
   .nearby-panel {
     top: calc(var(--panel-gap) + 4.25rem);
+    right: calc(var(--panel-gap) + 3.25rem);
     left: var(--panel-gap);
     bottom: 1.5rem;
     z-index: 3;
