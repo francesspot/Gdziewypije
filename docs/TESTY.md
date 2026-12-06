@@ -4,7 +4,7 @@ Ręczne scenariusze testowe aplikacji (F-14). Sprawdzają rejestrację, ranking,
 
 ## Przygotowanie
 
-1. Baza utworzona od zera według [`README.md`](../README.md), razem z danymi testowymi `03_testdata.sql`. Import barów z OSM nie jest potrzebny. Jeśli był uruchomiony, zaimportowane bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc oczekiwane wyniki się nie zmieniają.
+1. Baza utworzona od zera według [`README.md`](../README.md), razem z danymi testowymi `03_testdata.sql`. Import barów z OSM nie jest potrzebny. Jeśli był uruchomiony, zaimportowane bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc ranking i pozostałe wyniki się nie zmieniają. Jedyna różnica jest opisana przy TS.02, krok 5.
 2. Działają backend (`http://127.0.0.1:8000`) i frontend (`http://127.0.0.1:5173`).
 3. Scenariusze wykonuje się po kolei: TS.03 i TS.04 korzystają z kont z TS.01, a TS.02 zakłada świeże dane testowe, których TS.03 jeszcze nie zmienił.
 4. Konta z `03_testdata.sql` mają zastępczy hash hasła, więc nie da się na nie zalogować. Scenariusze używają kont zakładanych w TS.01:
@@ -54,7 +54,7 @@ Ranking sortuje bary według oceny ważonej `(suma ocen + 5·3) / (liczba ocen +
 | 2 | Porównać Piwnicę Kupiecką z Pod Ratuszem. | Piwnica Kupiecka ma jedną ocenę 5 i średnią 5.0, ale jest na 5. miejscu, poniżej Pod Ratuszem z ośmioma ocenami (HU.03). |
 | 3 | Sprawdzić, czy na liście jest Zamknięty Lokal. | Nie ma go, bo jest wyłączony (`is_active = false`). |
 | 4 | Kliknąć „Najgorsze”. | Odwrócona kolejność: Nocny Szlak na górze. Numery miejsc zostają takie same (6., 5., …, 1.). |
-| 5 | Wrócić do „Najlepsze” i wpisać w wyszukiwarkę `pod`. | Zostaje tylko Pod Ratuszem z numerem 1. |
+| 5 | Wrócić do „Najlepsze” i wpisać w wyszukiwarkę `pod`. | W rankingu zostaje tylko Pod Ratuszem z numerem 1. Po imporcie z OSM w sekcji „Bez ocen” są też zaimportowane bary z „pod” w nazwie (np. Pod Kuflem). |
 | 6 | Wpisać `KUFEL` (wielkie litery). | Zostaje Zielony Kufel, bo wyszukiwarka nie rozróżnia wielkości liter. |
 | 7 | Wpisać `xyz`. | Komunikat „Brak barów o takiej nazwie”. |
 | 8 | Wyczyścić wyszukiwarkę i kliknąć nazwę „Pod Ratuszem”. | Otwiera się okienko baru z oceną 4.6 i liczbą „8 ocen”. |
@@ -94,8 +94,8 @@ Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany.
 | 9 | Otworzyć Zielony Kufel. | Przy cenie „Piwo lane 500 ml” (11,00 zł) jest etykieta „do weryfikacji”, bo cena nie ma potwierdzenia od 120 dni (WF.13). |
 | 10 | Przy tej cenie kliknąć „Zgadza się”. | Komunikat „Cena potwierdzona (+1 pkt)”, a etykieta „do weryfikacji” znika (PU.03, 4). |
 | 11 | Sprawdzić punkty w konsoli SQL. | `tester1@test.pl`: 5, `tester2@test.pl`: 2 (T3). |
-| 12 | W Kameralnej przy cenie piwa kliknąć „Inna cena”. | Komunikat „Zapisano zgłoszenie zmiany ceny. Podaj nową cenę poniżej.”, a formularz ma już wybrane „Piwo lane 500 ml” (PU.03, 2b). |
-| 13 | Wpisać `15,00` i kliknąć „Zapisz cenę”. | „Cena zapisana (+5 pkt)”, okienko i marker pokazują 15,00 zł, bo aktualna cena to najnowszy wpis. Konto B ma teraz 7 punktów. |
+| 12 | Wylogować się, zalogować kontem A, otworzyć Kameralną i przy cenie piwa kliknąć „Inna cena”. | Komunikat „Zapisano zgłoszenie zmiany ceny. Podaj nową cenę poniżej.”, a formularz ma już wybrane „Piwo lane 500 ml” (PU.03, 2b). Konto B nie mogłoby tego zrobić, bo zareagowało na tę cenę w kroku 7 (jedna reakcja na cenę na osobę), a autorowi zgłoszenie zmiany wolno. |
+| 13 | Wpisać `15,00` i kliknąć „Zapisz cenę”. | „Cena zapisana (+5 pkt)”, okienko i marker pokazują 15,00 zł, bo aktualna cena to najnowszy wpis. Konto A ma teraz 10 punktów, konto B dalej 2. |
 | 14 | Wylogować się. | — |
 
 ## Wyniki
@@ -104,7 +104,7 @@ Po przejściu scenariusza dopisuje się wiersz. W „Uwagach” zapisuje się, k
 
 | Data | Scenariusz | Kto | Przeglądarka / urządzenie | Wynik | Uwagi |
 |---|---|---|---|---|---|
-| | TS.01 | | | | |
-| | TS.02 | | | | |
-| | TS.03 | | | | |
-| | TS.04 | | | | |
+| 2026-12-06 | TS.01 | Claude (skrypt w przeglądarce) | Chrome headless, 1280×800 | OK (9/9) | Świeży klon repozytorium i baza od zera według `README.md`, z `03_testdata.sql` i importem OSM. Czas rejestracji mierzony skryptem, więc kryterium „poniżej minuty” sprawdza się ręcznie. |
+| 2026-12-06 | TS.02 | Claude (skrypt w przeglądarce) | Chrome headless, 1280×800 | OK (8/8) | Po imporcie OSM fraza `pod` znajduje w „Bez ocen” także Pod Kuflem, Pub Pod Trzema Miotłami i Tawernę pod Kilem; opis kroku 5 uzupełniony. |
+| 2026-12-06 | TS.03 | Claude (skrypt w przeglądarce) | Chrome headless, 1280×800 | OK (7/7) | — |
+| 2026-12-06 | TS.04 | Claude (skrypt w przeglądarce) | Chrome headless, 1280×800 | OK (14/14) | Pierwsza wersja kroków 12–13 (zmiana ceny przez konto B) kończyła się błędem 409, bo B zareagowało na tę cenę w kroku 7. Kroki poprawione na konto A i przejście powtórzone na świeżej bazie. |
