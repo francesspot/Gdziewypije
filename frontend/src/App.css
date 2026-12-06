@@ -547,10 +547,11 @@
   overflow: hidden;
 }
 
-/* Obok kolumny kontrolek; odstęp od najszerszego elementu kolumny, przełącznika ocena / cena (ok. 5.35rem), i 0.5rem przerwy */
+/* Obok kolumny kontrolek; odstęp od najszerszego elementu kolumny, przełącznika ocena / cena (ok. 5.35rem), i 0.5rem przerwy.
+   Zaczyna się pod przyciskiem konta, bo ten jest na środku ekranu i przy węższym oknie albo dłuższej nazwie zasłaniał nagłówek listy */
 .nearby-panel {
   position: absolute;
-  top: var(--panel-gap);
+  top: calc(var(--panel-gap) + 4.25rem);
   right: calc(var(--panel-gap) + 5.35rem + 0.5rem);
   bottom: 5.5rem;
   z-index: 2;
@@ -2338,10 +2339,9 @@
     display: none;
   }
 
-  /* Lista pod przyciskiem konta, obok kolumny kontrolek, więc te zostają dostępne; podpis OpenStreetMap zostaje widoczny.
+  /* Lista obok kolumny kontrolek, więc te zostają dostępne; podpis OpenStreetMap zostaje widoczny.
      Przełącznik ocena / cena jest tu nad listą, więc wystarcza odstęp od wąskiej kolumny przycisków */
   .nearby-panel {
-    top: calc(var(--panel-gap) + 4.25rem);
     right: calc(var(--panel-gap) + 3.25rem);
     left: var(--panel-gap);
     bottom: 1.5rem;
