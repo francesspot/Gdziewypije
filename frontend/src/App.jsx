@@ -52,6 +52,8 @@ function App() {
   // Pozycja z przycisku lokalizacji na mapie; z niej liczona jest odległość na liście i start nawigacji
   const [userPosition, setUserPosition] = useState(null)
   const navigationPanelRef = useRef(null)
+  // Wysokość części mapy zasłoniętej przez nawigację na telefonie w pionie: karta u góry i panel od dołu (w px)
+  const [navCover, setNavCover] = useState({ top: 0, bottom: 0 })
   // Rola jest sprawdzana też w backendzie (403), tutaj decyduje tylko o pokazaniu panelu
   const isAdmin = user?.role === 'admin'
 
@@ -335,6 +337,11 @@ function App() {
     setNavOpen(!navOpen)
   }
 
+  // Pomiar przychodzi po każdym renderze panelu nawigacji; ten sam wynik zwraca poprzedni obiekt, więc nie wywołuje kolejnego renderu
+  function handleNavCoverChange(top, bottom) {
+    setNavCover((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }))
+  }
+
   function handleNavigationChange(updater) {
     setNavigation((prev) => (typeof updater === 'function' ? updater(prev) : updater))
   }
@@ -423,6 +430,11 @@ function App() {
       ]
         .filter(Boolean)
         .join(' ')}
+      // Zmienne dla App.css: kontrolki mapy w nawigacji na telefonie są między kartą a panelem od dołu
+      style={{
+        '--nav-cover-top': `${navCover.top}px`,
+        '--nav-cover-bottom': `${navCover.bottom}px`,
+      }}
     >
       <svg className="sketch-filter" aria-hidden="true">
         <filter id="sketch">
@@ -443,6 +455,8 @@ function App() {
         favoriteIds={favoriteIds}
         barsVersion={barsVersion}
         loggedIn={user != null}
+        // Błąd ulubionych jest w tej samej kolumnie co komunikaty mapy, żeby nie nachodziły na siebie
+        favoriteError={favoriteError}
         navigation={navigation}
         navPickTarget={navPickTarget}
         onNavigationPick={handleNavigationPick}
@@ -466,11 +480,6 @@ function App() {
           {user ? user.display_name : 'Zaloguj'}
         </button>
       ) : null}
-      {favoriteError ? (
-        <p className="favorite-error" role="alert">
-          {favoriteError}
-        </p>
-      ) : null}
       <NavigationPanel
         ref={navigationPanelRef}
         open={navOpen}
@@ -481,6 +490,7 @@ function App() {
         onNavPickTargetChange={setNavPickTarget}
         onNavigationChange={handleNavigationChange}
         onClearRoute={handleClearRoute}
+        onMapCoverChange={handleNavCoverChange}
         onClose={() => {
           setNavPickTarget(null)
           setNavOpen(false)

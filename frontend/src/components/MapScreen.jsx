@@ -143,6 +143,7 @@ function MapScreen({
   favoriteIds,
   barsVersion,
   loggedIn,
+  favoriteError,
   onSelectBar,
   onToggleFavorite,
   onRate,
@@ -562,38 +563,7 @@ function MapScreen({
       className={['map-screen', navPickTarget ? 'map-nav-pick' : ''].filter(Boolean).join(' ')}
       aria-label="Mapa"
     >
-      {fetchError ? (
-        <p className="map-fetch-error" role="alert">
-          {fetchError}
-        </p>
-      ) : null}
-      {barsLoading ? (
-        <p className="map-status" role="status">
-          Ładowanie barów…
-        </p>
-      ) : null}
-      {noFavoritesVisible ? (
-        <p className="map-status" role="status">
-          Brak ulubionych barów
-        </p>
-      ) : null}
-      {geoAlert ? (
-        <p className="map-geo-alert" role="status">
-          {geoAlert}
-        </p>
-      ) : null}
-      {nearbyError ? (
-        <p className="map-nearby-alert" role="status">
-          {nearbyError}
-        </p>
-      ) : null}
       <div className="map-canvas" ref={mapContainerRef} />
-      <NearbyList
-        open={nearbyOpen}
-        bars={nearbyBars}
-        onSelectBar={onSelectBar}
-        onClose={() => setNearbyOpen(false)}
-      />
       {selectedBarId != null ? (
         <BarPopup
           key={selectedBarId}
@@ -609,80 +579,141 @@ function MapScreen({
           onClose={() => onSelectBar(null)}
         />
       ) : null}
-      <div className="map-controls" aria-label="Kontrolki mapy">
-        <div className="map-mode-toggle" role="group" aria-label="Cena lub ocena">
-          <button
-            type="button"
-            className="map-mode-toggle-btn"
-            aria-pressed={mode === 'rating'}
-            aria-label="Pokaż oceny"
-            onClick={() => setMode('rating')}
-          >
-            <svg className="map-mode-toggle-star" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="map-mode-toggle-btn"
-            aria-pressed={mode === 'price'}
-            aria-label="Pokaż ceny piwa lanego 500 ml"
-            title="Ceny piwa lanego 500 ml"
-            onClick={() => setMode('price')}
-          >
-            <svg className="map-mode-toggle-dollar" viewBox="0 0 24 24" aria-hidden="true">
-              <text
-                x="12"
-                y="18"
-                textAnchor="middle"
-                fontSize="18"
-                fontFamily="Inter, sans-serif"
-                fontWeight="700"
-                fill="currentColor"
-              >
-                $
-              </text>
-            </svg>
-          </button>
+      {/* Warstwa nad mapą. W nawigacji na telefonie w pionie obejmuje tylko część mapy między kartą
+          a panelem od dołu, więc komunikaty, lista i kontrolki nie chowają się pod nimi (App.css) */}
+      <div className="map-overlay">
+        {/* Jedna kolumna komunikatów: kilka naraz układa się jeden pod drugim zamiast na sobie.
+            Błąd ulubionych jest pierwszy, bo jako jedyny jest nad panelami i okienkiem baru; komunikaty mapy
+            pod otwartą listą nie przesuwają go wtedy w dół */}
+        <div className="map-messages">
+          {favoriteError ? (
+            <p className="favorite-error" role="alert">
+              {favoriteError}
+            </p>
+          ) : null}
+          {fetchError ? (
+            <p className="map-fetch-error" role="alert">
+              {fetchError}
+            </p>
+          ) : null}
+          {barsLoading ? (
+            <p className="map-status" role="status">
+              Ładowanie barów…
+            </p>
+          ) : null}
+          {noFavoritesVisible ? (
+            <p className="map-status" role="status">
+              Brak ulubionych barów
+            </p>
+          ) : null}
+          {geoAlert ? (
+            <p className="map-geo-alert" role="status">
+              {geoAlert}
+            </p>
+          ) : null}
+          {nearbyError ? (
+            <p className="map-nearby-alert" role="status">
+              {nearbyError}
+            </p>
+          ) : null}
         </div>
-        <button
-          className="map-favorites"
-          type="button"
-          aria-pressed={showOnlyFavorites}
-          aria-label="Pokaż tylko ulubione"
-          title="Tylko ulubione"
-          // Ulubione ma tylko zalogowany użytkownik, więc gość trafia do logowania
-          onClick={() => (loggedIn ? setOnlyFavorites((current) => !current) : onRequireLogin())}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M12 3.2 14.6 8.8 20.8 9.4 16.2 13.6 17.6 19.8 12 16.8 6.4 19.8 7.8 13.6 3.2 9.4 9.4 8.8 Z"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-        <button type="button" aria-label="Przybliż" onClick={() => mapRef.current?.zoomIn()}>
-          +
-        </button>
-        <button type="button" aria-label="Oddal" onClick={() => mapRef.current?.zoomOut()}>
-          −
-        </button>
-        <button
-          className="map-locate"
-          type="button"
-          aria-label="Pokaż swoją lokalizację"
-          data-tooltip="Pokaż swoją lokalizację"
-          aria-busy={geoPending || undefined}
-          disabled={geoPending}
-          onClick={handleLocate}
-        >
-          <LocateCrosshairIcon />
-        </button>
+        <NearbyList
+          open={nearbyOpen}
+          bars={nearbyBars}
+          onSelectBar={onSelectBar}
+          onClose={() => setNearbyOpen(false)}
+        />
+        <div className="map-controls" aria-label="Kontrolki mapy">
+          {/* Na telefonie grupy są rozdzielone jak w aplikacjach z mapami: u góry to, co pokazuje mapa,
+              na dole przybliżenie i lokalizacja */}
+          <div className="map-controls-group">
+            <div className="map-mode-toggle" role="group" aria-label="Cena lub ocena">
+              <button
+                type="button"
+                className="map-mode-toggle-btn"
+                aria-pressed={mode === 'rating'}
+                aria-label="Pokaż oceny"
+                onClick={() => setMode('rating')}
+              >
+                <svg className="map-mode-toggle-star" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="map-mode-toggle-btn"
+                aria-pressed={mode === 'price'}
+                aria-label="Pokaż ceny piwa lanego 500 ml"
+                title="Ceny piwa lanego 500 ml"
+                onClick={() => setMode('price')}
+              >
+                <svg className="map-mode-toggle-dollar" viewBox="0 0 24 24" aria-hidden="true">
+                  <text
+                    x="12"
+                    y="18"
+                    textAnchor="middle"
+                    fontSize="18"
+                    fontFamily="Inter, sans-serif"
+                    fontWeight="700"
+                    fill="currentColor"
+                  >
+                    $
+                  </text>
+                </svg>
+              </button>
+            </div>
+            <button
+              className="map-favorites"
+              type="button"
+              aria-pressed={showOnlyFavorites}
+              aria-label="Pokaż tylko ulubione"
+              title="Tylko ulubione"
+              // Ulubione ma tylko zalogowany użytkownik, więc gość trafia do logowania
+              onClick={() => (loggedIn ? setOnlyFavorites((current) => !current) : onRequireLogin())}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3.2 14.6 8.8 20.8 9.4 16.2 13.6 17.6 19.8 12 16.8 6.4 19.8 7.8 13.6 3.2 9.4 9.4 8.8 Z"
+                  strokeWidth="2.5"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <div className="map-controls-group">
+            <button
+              className="map-zoom"
+              type="button"
+              aria-label="Przybliż"
+              onClick={() => mapRef.current?.zoomIn()}
+            >
+              +
+            </button>
+            <button
+              className="map-zoom"
+              type="button"
+              aria-label="Oddal"
+              onClick={() => mapRef.current?.zoomOut()}
+            >
+              −
+            </button>
+            <button
+              className="map-locate"
+              type="button"
+              aria-label="Pokaż swoją lokalizację"
+              data-tooltip="Pokaż swoją lokalizację"
+              aria-busy={geoPending || undefined}
+              disabled={geoPending}
+              onClick={handleLocate}
+            >
+              <LocateCrosshairIcon />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   )

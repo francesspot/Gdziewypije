@@ -156,19 +156,30 @@
   text-align: right;
 }
 
+/* Kolumna komunikatów pod przyciskiem konta. Bez z-index i transform, bo te tworzyłyby wspólną warstwę,
+   a każdy komunikat ma własny z-index względem paneli (niżej) */
+.map-messages {
+  position: absolute;
+  top: calc(var(--panel-gap) + 1rem + 3.25rem);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 var(--panel-gap);
+}
+
+/* z-index działa na elementach kolumny flex bez position */
 .map-fetch-error,
 .favorite-error,
 .map-status,
 .map-geo-alert,
 .map-nearby-alert {
-  position: absolute;
-  top: calc(var(--panel-gap) + 1rem + 3.25rem);
-  left: 50%;
   z-index: 5;
-  max-width: min(92%, 22rem);
+  max-width: min(100%, 22rem);
   margin: 0;
   padding: 0.4rem 0.85rem;
-  transform: translateX(-50%);
   border: 2px solid var(--ink-oak);
   border-radius: 12px 18px 14px 16px / 16px 14px 18px 12px;
   background: color-mix(in srgb, var(--bg-foam) 92%, transparent);
@@ -187,12 +198,7 @@
   color: var(--ink-oak);
 }
 
-.map-nearby-alert {
-  top: calc(var(--panel-gap) + 1rem + 5.75rem);
-  color: var(--accent-brick);
-}
-
-/* Nad panelami i okienkiem baru, bo gwiazdka ulubionych jest na liście */
+/* Nad panelami i okienkiem baru, bo gwiazdka ulubionych jest na liście; komunikaty mapy zostają pod panelami */
 .favorite-error {
   z-index: 12;
 }
@@ -541,10 +547,12 @@
   overflow: hidden;
 }
 
+/* Obok kolumny kontrolek; odstęp od najszerszego elementu kolumny, przełącznika ocena / cena (ok. 5.35rem), i 0.5rem przerwy.
+   Zaczyna się pod przyciskiem konta, bo ten jest na środku ekranu i przy węższym oknie albo dłuższej nazwie zasłaniał nagłówek listy */
 .nearby-panel {
   position: absolute;
-  top: var(--panel-gap);
-  right: calc(var(--panel-gap) + 3.25rem);
+  top: calc(var(--panel-gap) + 4.25rem);
+  right: calc(var(--panel-gap) + 5.35rem + 0.5rem);
   bottom: 5.5rem;
   z-index: 2;
   display: flex;
@@ -634,11 +642,26 @@
   opacity: 0.8;
 }
 
+/* Warstwa na listę „W pobliżu” i kontrolki. Bez z-index, żeby elementy w środku układały się względem paneli jak wcześniej;
+   pointer-events: none przepuszcza dotyk do mapy, a przyciski i lista włączają go z powrotem */
+.map-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .map-controls {
   position: absolute;
   right: var(--panel-gap);
   bottom: 1rem;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+}
+
+.map-controls-group {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -664,6 +687,7 @@
   cursor: pointer;
   box-shadow: 2px 2px 0px var(--ink-oak);
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  pointer-events: auto;
   transition:
     transform 120ms var(--ease-sketch),
     box-shadow 120ms var(--ease-sketch);
@@ -793,6 +817,14 @@
 .map-controls .map-locate[data-tooltip]:focus-visible::after {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
+}
+
+/* Na ekranie dotykowym :hover zostaje po dotknięciu, więc podpowiedź nie znikałaby; nazwę przycisku podaje aria-label */
+@media (hover: none) {
+  .map-controls .map-locate[data-tooltip]::before,
+  .map-controls .map-locate[data-tooltip]::after {
+    display: none;
+  }
 }
 
 .map-controls .map-locate svg {
@@ -1145,7 +1177,9 @@
   box-shadow: 2px 2px 0px var(--ink-oak);
 }
 
-.search input::-webkit-search-cancel-button {
+/* Pola mają własną ikonę lupy albo przycisk czyszczenia, więc krzyżyk przeglądarki w polu typu search byłby drugi */
+.search input::-webkit-search-cancel-button,
+.nav-pill-input::-webkit-search-cancel-button {
   appearance: none;
 }
 
@@ -2275,11 +2309,41 @@
     inset: -0.55rem;
   }
 
-  /* Lista pod przyciskiem konta przez całą szerokość mapy; zasłania kontrolki, dopóki jest otwarta, ale nie podpis OpenStreetMap */
-  .nearby-panel {
-    top: calc(var(--panel-gap) + 4.25rem);
+  /* Kontrolki jak w Mapach Google i Apple: u góry po prawej to, co pokazuje mapa (ocena / cena, ulubione),
+     na dole po prawej przybliżenie i lokalizacja. Kontener zajmuje całą warstwę, a grupy są na jego końcach.
+     container-type pozwala zmienić kontrolki, gdy warstwa jest niska (@container niżej); wymaga stałej szerokości,
+     dlatego kontener ma też left, a dotyk i tak przechodzi do mapy (pointer-events z .map-overlay) */
+  .map-controls {
+    top: var(--panel-gap);
     left: var(--panel-gap);
-    right: var(--panel-gap);
+    justify-content: space-between;
+    container-type: size;
+  }
+
+  /* Niska odsłonięta część mapy (rozwinięty panel nawigacji na małym telefonie): bez przycisków przybliżenia,
+     bo mapę przybliża też gest, a ocena / cena i ulubione go nie mają. Dzięki temu nic nie wchodzi pod panel */
+  @container (height < 14.25rem) {
+    .map-controls .map-zoom {
+      display: none;
+    }
+  }
+
+  /* Komunikaty omijają kolumnę kontrolek po prawej (ulubione są na ich wysokości); odstęp z obu stron trzyma je na środku */
+  .map-messages {
+    padding: 0 calc(var(--panel-gap) + 3.25rem);
+  }
+
+  /* Okienko baru zasłania prawie całą mapę, więc komunikaty mapy wracają dopiero po jego zamknięciu, zamiast wystawać
+     spod niego; błąd ulubionych zostaje, bo dotyczy gwiazdki w okienku */
+  .map-screen:has(.bar-popup) .map-messages > :not(.favorite-error) {
+    display: none;
+  }
+
+  /* Lista obok kolumny kontrolek, więc te zostają dostępne; podpis OpenStreetMap zostaje widoczny.
+     Przełącznik ocena / cena jest tu nad listą, więc wystarcza odstęp od wąskiej kolumny przycisków */
+  .nearby-panel {
+    right: calc(var(--panel-gap) + 3.25rem);
+    left: var(--panel-gap);
     bottom: 1.5rem;
     z-index: 3;
     width: auto;
@@ -2417,12 +2481,31 @@
   .nav-sheet .nav-mode-toggle {
     margin-top: 0.25rem;
   }
+
+  /* Warstwa z komunikatami, listą i kontrolkami oraz podpis OpenStreetMap są w części mapy między kartą a panelem od dołu.
+     W warstwie wszystko ma te same odstępy co bez nawigacji, więc komunikaty nie wchodzą na przełącznik ocena / cena.
+     Wysokości mierzy NavigationPanel; przejście jak w panelu, więc kontrolki przesuwają się razem z nim */
+  .app-nav-open .map-overlay {
+    top: var(--nav-cover-top);
+    bottom: var(--nav-cover-bottom);
+  }
+
+  .app-nav-open .leaflet-bottom {
+    bottom: var(--nav-cover-bottom);
+  }
+
+  .map-overlay,
+  .leaflet-bottom {
+    transition: bottom 200ms var(--ease-sketch);
+  }
 }
 
 /* Na końcu pliku, żeby przebić przejścia z reguł dla telefonu powyżej */
 @media (prefers-reduced-motion: reduce) {
   .bar-popup,
-  .nav-sheet {
+  .nav-sheet,
+  .map-overlay,
+  .leaflet-bottom {
     transition: none;
   }
 }
