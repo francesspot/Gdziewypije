@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getBar } from '../api'
+import { useSheetDrag } from '../useSheetDrag'
 import FavoriteStar from './FavoriteStar'
 import PriceReportForm from './PriceReportForm'
 import RatingStars from './RatingStars'
@@ -32,6 +33,9 @@ const CONFIRM_MESSAGES = {
   confirm: 'Cena potwierdzona (+1 pkt)',
   change: 'Zapisano zgłoszenie zmiany ceny. Podaj nową cenę poniżej.',
 }
+
+// Przeciągnięcie nagłówka w dół o tyle pikseli zamyka okienko
+const SWIPE_CLOSE_PX = 80
 
 // Komponent dostaje key={barId}, więc wybór innego baru montuje go od nowa ze stanem ładowania.
 function BarPopup({
@@ -97,6 +101,19 @@ function BarPopup({
     const timer = setTimeout(() => setPriceMessage(''), 4000)
     return () => clearTimeout(timer)
   }, [priceMessage])
+
+  const { dragY, dragHandlers } = useSheetDrag((dy) => {
+    if (dy > SWIPE_CLOSE_PX) {
+      onClose()
+    }
+  })
+
+  // Przeciąganie tylko palcem lub rysikiem; myszą na komputerze zaznacza się nazwę baru
+  function handleHeaderPointerDown(event) {
+    if (event.pointerType !== 'mouse') {
+      dragHandlers.onPointerDown(event)
+    }
+  }
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -176,8 +193,16 @@ function BarPopup({
   }
 
   return (
-    <section className="bar-popup" aria-labelledby="bar-popup-title">
-      <header className="bar-popup-header">
+    <section
+      className={['bar-popup', dragY != null ? 'is-dragging' : ''].filter(Boolean).join(' ')}
+      style={dragY != null ? { '--sheet-drag': `${dragY}px` } : undefined}
+      aria-labelledby="bar-popup-title"
+    >
+      <header
+        className="bar-popup-header"
+        {...dragHandlers}
+        onPointerDown={handleHeaderPointerDown}
+      >
         <h2 id="bar-popup-title">{bar ? bar.name : 'Bar'}</h2>
         <div className="bar-popup-header-actions">
           {bar ? (

@@ -52,6 +52,8 @@ function App() {
   // Pozycja z przycisku lokalizacji na mapie; z niej liczona jest odległość na liście i start nawigacji
   const [userPosition, setUserPosition] = useState(null)
   const navigationPanelRef = useRef(null)
+  // Wysokość części mapy zasłoniętej przez nawigację na telefonie w pionie: karta u góry i panel od dołu (w px)
+  const [navCover, setNavCover] = useState({ top: 0, bottom: 0 })
   // Rola jest sprawdzana też w backendzie (403), tutaj decyduje tylko o pokazaniu panelu
   const isAdmin = user?.role === 'admin'
 
@@ -304,7 +306,10 @@ function App() {
     return true
   }
 
+  // Okienko baru otwarte z mapy zasłaniałoby otwierany panel, więc zmiana panelu je zamyka.
+  // Bar wybrany na liście otwiera okienko dopiero po otwarciu panelu, więc zostaje widoczny.
   function closeOtherLeftPanels(except) {
+    setSelectedBarId(null)
     if (except !== 'nav') {
       setNavOpen(false)
     }
@@ -330,6 +335,11 @@ function App() {
   function toggleNav() {
     closeOtherLeftPanels('nav')
     setNavOpen(!navOpen)
+  }
+
+  // Pomiar przychodzi po każdym renderze panelu nawigacji; ten sam wynik zwraca poprzedni obiekt, więc nie wywołuje kolejnego renderu
+  function handleNavCoverChange(top, bottom) {
+    setNavCover((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }))
   }
 
   function handleNavigationChange(updater) {
@@ -368,7 +378,6 @@ function App() {
   async function handleNavigateToBar(bar) {
     const lat = bar.latitude ?? bar.lat
     const lon = bar.longitude ?? bar.lon
-    setSelectedBarId(null)
     closeOtherLeftPanels('nav')
     setNavOpen(true)
 
@@ -421,6 +430,11 @@ function App() {
       ]
         .filter(Boolean)
         .join(' ')}
+      // Zmienne dla App.css: kontrolki mapy w nawigacji na telefonie są między kartą a panelem od dołu
+      style={{
+        '--nav-cover-top': `${navCover.top}px`,
+        '--nav-cover-bottom': `${navCover.bottom}px`,
+      }}
     >
       <svg className="sketch-filter" aria-hidden="true">
         <filter id="sketch">
@@ -441,6 +455,8 @@ function App() {
         favoriteIds={favoriteIds}
         barsVersion={barsVersion}
         loggedIn={user != null}
+        // Błąd ulubionych jest w tej samej kolumnie co komunikaty mapy, żeby nie nachodziły na siebie
+        favoriteError={favoriteError}
         navigation={navigation}
         navPickTarget={navPickTarget}
         onNavigationPick={handleNavigationPick}
@@ -464,11 +480,6 @@ function App() {
           {user ? user.display_name : 'Zaloguj'}
         </button>
       ) : null}
-      {favoriteError ? (
-        <p className="favorite-error" role="alert">
-          {favoriteError}
-        </p>
-      ) : null}
       <NavigationPanel
         ref={navigationPanelRef}
         open={navOpen}
@@ -479,6 +490,7 @@ function App() {
         onNavPickTargetChange={setNavPickTarget}
         onNavigationChange={handleNavigationChange}
         onClearRoute={handleClearRoute}
+        onMapCoverChange={handleNavCoverChange}
         onClose={() => {
           setNavPickTarget(null)
           setNavOpen(false)
@@ -489,7 +501,7 @@ function App() {
         barsVersion={barsVersion}
         onClose={() => setTopOpen(false)}
         onSwitchToList={() => {
-          setTopOpen(false)
+          closeOtherLeftPanels('list')
           setListOpen(true)
         }}
       />
@@ -502,7 +514,7 @@ function App() {
         onSelectBar={setSelectedBarId}
         onClose={() => setListOpen(false)}
         onSwitchToTop={() => {
-          setListOpen(false)
+          closeOtherLeftPanels('top')
           setTopOpen(true)
         }}
       />

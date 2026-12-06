@@ -13,6 +13,12 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
+      '/nominatim': {
+        target: 'https://nominatim.openstreetmap.org',
+        changeOrigin: true,
+        headers: { 'User-Agent': 'Gdziewypije/1.0 (PWr student project)' },
+        rewrite: (path) => path.replace(/^\/nominatim/, ''),
+      },
     },
   },
 })

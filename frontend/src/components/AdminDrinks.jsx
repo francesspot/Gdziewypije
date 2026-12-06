@@ -104,27 +104,29 @@ function AdminDrinks({ onChanged }) {
                 {drink.is_active ? '' : ' · wyłączony'}
               </span>
             </div>
-            <button
-              className="admin-action"
-              type="button"
-              onClick={() => setEditing(drink)}
-              aria-label={`Edytuj ${drink.name} ${drink.volume_ml} ml`}
-            >
-              Edytuj
-            </button>
-            <button
-              className="admin-action"
-              type="button"
-              disabled={savingId === drink.id}
-              onClick={() => toggleActive(drink)}
-              aria-label={
-                drink.is_active
-                  ? `Wyłącz ${drink.name} ${drink.volume_ml} ml`
-                  : `Włącz ${drink.name} ${drink.volume_ml} ml`
-              }
-            >
-              {drink.is_active ? 'Wyłącz' : 'Włącz'}
-            </button>
+            <div className="admin-row-actions">
+              <button
+                className="admin-action"
+                type="button"
+                onClick={() => setEditing(drink)}
+                aria-label={`Edytuj ${drink.name} ${drink.volume_ml} ml`}
+              >
+                Edytuj
+              </button>
+              <button
+                className="admin-action"
+                type="button"
+                disabled={savingId === drink.id}
+                onClick={() => toggleActive(drink)}
+                aria-label={
+                  drink.is_active
+                    ? `Wyłącz ${drink.name} ${drink.volume_ml} ml`
+                    : `Włącz ${drink.name} ${drink.volume_ml} ml`
+                }
+              >
+                {drink.is_active ? 'Wyłącz' : 'Włącz'}
+              </button>
+            </div>
           </li>
         ))}
       </ul>
