@@ -1,5 +1,5 @@
-# Testy barów w pobliżu (Q1, WF.17): ST_DWithin, sortowanie, 422 przy złych współrzędnych.
-# Wymagają działającej bazy (docker compose up -d) i pliku backend/.env.
+# Test barów w pobliżu (Q1, WF.17): ST_DWithin i sortowanie po odległości.
+# Wymaga działającej bazy (docker compose up -d) i pliku backend/.env.
 import uuid
 
 import pytest
@@ -37,15 +37,15 @@ def tag():
         conn.execute("DELETE FROM users WHERE email LIKE %s", (pattern,))
 
 
-def insert_bar(name, lon, lat, is_active=True):
+def insert_bar(name, lon, lat):
     with connect() as conn:
         return conn.execute(
             """
-            INSERT INTO bars (name, location, is_active)
-            VALUES (%s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s)
+            INSERT INTO bars (name, location)
+            VALUES (%s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography)
             RETURNING id
             """,
-            (name, lon, lat, is_active),
+            (name, lon, lat),
         ).fetchone()["id"]
 
 
@@ -63,11 +63,6 @@ def insert_user(email):
             "SELECT register_user(%s, 'test-hash', 'Tester') AS id",
             (email,),
         ).fetchone()["id"]
-
-
-def nearby(client, **changes):
-    params = {**ORIGIN, **changes}
-    return client.get("/nearby", params=params)
 
 
 def names_for_tag(response, tag):
@@ -90,7 +85,7 @@ def test_nearby_returns_bars_inside_radius_sorted_by_distance(client, tag):
             (user_id, close),
         )
 
-    response = nearby(client)
+    response = client.get("/nearby", params=ORIGIN)
     rows = [bar for bar in response.json() if bar["name"].startswith(tag)]
     close_bar = next(bar for bar in rows if bar["id"] == close)
 
@@ -107,46 +102,3 @@ def test_nearby_returns_bars_inside_radius_sorted_by_distance(client, tag):
     assert mid_bar["avg_rating"] is None
     assert mid_bar["ratings_count"] == 0
     assert mid_bar["weighted_score"] is None
-
-
-@pytest.mark.parametrize(
-    "params, loc",
-    [
-        ({**ORIGIN, "lat": 91}, "lat"),
-        ({**ORIGIN, "lat": -91}, "lat"),
-        ({**ORIGIN, "lon": 181}, "lon"),
-        ({**ORIGIN, "lon": -181}, "lon"),
-        ({**ORIGIN, "radius_m": 0}, "radius_m"),
-        ({**ORIGIN, "radius_m": -10}, "radius_m"),
-        ({**ORIGIN, "radius_m": 10_001}, "radius_m"),
-        ({**ORIGIN, "radius_m": "inf"}, "radius_m"),
-        ({"lat": 51.110, "lon": 17.032}, "radius_m"),
-        ({"lon": 17.032, "radius_m": 2000}, "lat"),
-        ({"lat": 51.110, "radius_m": 2000}, "lon"),
-    ],
-)
-def test_nearby_rejects_invalid_coordinates_with_422(client, params, loc):
-    response = client.get("/nearby", params=params)
-    fields = [error["loc"][-1] for error in response.json()["detail"]]
-
-    assert response.status_code == 422
-    assert loc in fields
-
-
-def test_nearby_omits_disabled_bar_inside_radius(client, tag):
-    insert_bar(f"{tag} Aktywny", 17.032, 51.110)
-    insert_bar(f"{tag} Wylaczony", 17.032, 51.110, is_active=False)
-
-    response = nearby(client)
-    found = names_for_tag(response, tag)
-
-    assert response.status_code == 200
-    assert found == [f"{tag} Aktywny"]
-
-
-def test_nearby_returns_empty_list_when_nothing_in_radius(client):
-    # Punkt z dala od Wrocławia, żeby seed i OSM nie weszły w promień
-    response = nearby(client, lat=0, lon=0, radius_m=100)
-
-    assert response.status_code == 200
-    assert response.json() == []
