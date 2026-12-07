@@ -4,6 +4,8 @@ Dokumentacja projektu jest wiążąca dla kodu.
 
 - `Etap1_Gdziewypije.pdf` – raport etapu 1: zakres, wymagania WB, historyjki HU
 - `Etap2_Gdziewypije.pdf` – raport etapu 2: ERD, transakcje T, zapytania Q, wymagania WF/WNF, przypadki użycia PU
+- `ZADANIA.md` – lista zadań etapów 3 i 4 z kryteriami „gotowe, gdy…”
+- `TESTY.md` – ręczne scenariusze testowe aplikacji
 
 ## Backend (etap 3)
 
@@ -21,3 +23,26 @@ Transakcje i zapytania z raportu etapu 2 w kodzie:
 | Q1 bary w pobliżu | `ST_DWithin` i `ST_Distance` z widokiem `v_bar_stats` | `GET /nearby` |
 | Q2 ranking według oceny ważonej | `RANK()` na widoku `v_bar_stats` | `GET /ranking` |
 | Q3 top 3 miesiąca | widok `v_top_month` | `GET /top-month` |
+
+## Frontend (etap 4)
+
+Uruchomienie, połączenie z backendem i struktura kodu: [`frontend/README.md`](../frontend/README.md). Uruchomienie całej aplikacji od zera i opis ekranów: [`README.md`](../README.md).
+
+Przypadki użycia z raportu etapu 2 w interfejsie i scenariusze, które je sprawdzają ([`TESTY.md`](TESTY.md)):
+
+| Raport | Ekran | Scenariusz |
+|---|---|---|
+| PU.01 rejestracja (T1) | Konto → „Rejestracja” | TS.01 |
+| PU.02 zgłoszenie ceny (T2) | Okienko baru → „Zgłoś cenę” | TS.04 |
+| PU.03 potwierdzenie ceny (T3) | Okienko baru → „Zgadza się” / „Inna cena” | TS.04 |
+| PU.04 ocena baru (T4) | Okienko baru → „Twoja ocena” | TS.03 |
+| Q2 ranking | Lista | TS.02 |
+
+## Zmiany względem raportów
+
+Raporty etapów 1 i 2 są oddane jako PDF, więc zmiany założeń wprowadzone w czasie implementacji są opisane tutaj. Pozostałe wymagania, transakcje i zapytania działają tak, jak w raportach.
+
+| Raport | Zmiana | Powód | Gdzie |
+|---|---|---|---|
+| PU.03, WF.12 (etap 2) | Autor ceny nie może jej potwierdzić: „Zgadza się” przy własnej cenie daje błąd 409 „Nie można potwierdzić własnej ceny”. „Inna cena” zostaje dozwolona, żeby autor mógł poprawić własną pomyłkę. | Zgłoszenie liczy się jako pierwsze potwierdzenie autora. Bez blokady autor dostawał dodatkowy punkt (6 zamiast 5) i mógł sam odświeżyć datę swojej ceny, odsuwając oznaczenie „do weryfikacji”. | `backend/src/api/prices.py`, test w `backend/tests/test_prices.py`, TS.04 krok 6 |
+| WB.13 (etap 1, „Won't”: wyznaczanie tras) | Aplikacja ma ekran Nawigacja: trasa pieszo albo samochodem do baru, z podpowiedziami adresów punktu startowego. | Rozszerzenie dodane w etapie 4. Działa tylko we frontendzie i korzysta z zewnętrznych usług OpenStreetMap (OSRM, Nominatim), więc nie zmienia bazy danych, transakcji ani API backendu. | `frontend/src/components/NavigationPanel.jsx`, `fetchOsrmRoute.js`, `fetchGeocode.js` |
