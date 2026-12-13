@@ -1,22 +1,29 @@
-const EARTH_RADIUS_M = 6_371_000
+// Elipsoida WGS84, ta sama co w PostGIS dla geography(Point, 4326). Dzięki temu Lista pokazuje
+// te same odległości co panel „W pobliżu”, w którym liczy je baza (ST_Distance, Q1).
+const WGS84_A = 6_378_137 // półoś równikowa w metrach
+const WGS84_F = 1 / 298.257223563 // spłaszczenie
+const WGS84_E2 = WGS84_F * (2 - WGS84_F) // kwadrat mimośrodu
 
 function toRadians(deg) {
   return (deg * Math.PI) / 180
 }
 
-/** Odległość w linii prostej (haversine) w metrach. */
+/**
+ * Odległość w linii prostej w metrach.
+ * Na odległościach w obrębie miasta powierzchnię elipsoidy można traktować jak płaszczyznę:
+ * przesunięcie na północ i na wschód liczy się z promieni krzywizny elipsoidy w danym miejscu,
+ * a odległość to przeciwprostokątna. W obrębie Wrocławia wynik różni się od ST_Distance o mniej niż 1 cm.
+ */
 export function distanceMeters(lat1, lon1, lat2, lon2) {
-  const φ1 = toRadians(lat1)
-  const φ2 = toRadians(lat2)
-  const Δφ = toRadians(lat2 - lat1)
-  const Δλ = toRadians(lon2 - lon1)
+  const φ = toRadians((lat1 + lat2) / 2)
+  const w = Math.sqrt(1 - WGS84_E2 * Math.sin(φ) ** 2)
+  // Promień krzywizny południka (kierunek północ–południe) i w kierunku wschód–zachód
+  const meridianRadius = (WGS84_A * (1 - WGS84_E2)) / w ** 3
+  const primeVerticalRadius = WGS84_A / w
 
-  const sinHalfΔφ = Math.sin(Δφ / 2)
-  const sinHalfΔλ = Math.sin(Δλ / 2)
-  const a =
-    sinHalfΔφ * sinHalfΔφ + Math.cos(φ1) * Math.cos(φ2) * sinHalfΔλ * sinHalfΔλ
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return EARTH_RADIUS_M * c
+  const north = meridianRadius * toRadians(lat2 - lat1)
+  const east = primeVerticalRadius * Math.cos(φ) * toRadians(lon2 - lon1)
+  return Math.hypot(north, east)
 }
 
 export function formatDistanceMeters(distanceM) {

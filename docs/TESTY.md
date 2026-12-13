@@ -135,7 +135,7 @@ Lokalizację ustawia się w narzędziach deweloperskich, żeby wyniki nie zależ
 | 5 | Kliknąć przycisk lokalizacji (jeśli przeglądarka zapyta o zgodę, zezwolić). | Mapa przybliża się do Rynku i pokazuje strzałkę lokalizacji. Otwiera się panel „W pobliżu” z barami w promieniu 2 km, od najbliższego: Pod Ratuszem 0 m, Piwnica Kupiecka 119 m, Zielony Kufel 306 m, Nocny Szlak 668 m, Kameralna 741 m, Bar Odrzański 1,1 km (Q1, WF.17). |
 | 6 | Sprawdzić, czy w panelu „W pobliżu” są Daleka Przystań i Zamknięty Lokal. | Nie ma ich. Daleka Przystań jest około 4 km od Rynku, poza promieniem. Zamknięty Lokal jest tylko 131 m od Rynku, ale jest wyłączony (`is_active = false`). |
 | 7 | Kliknąć „Kameralna” w panelu „W pobliżu”. | Otwiera się okienko baru Kameralna. |
-| 8 | Otworzyć Listę. | Przy barach jest odległość od lokalizacji, np. Pod Ratuszem 0 m, Piwnica Kupiecka 119 m, Bar Odrzański 1,1 km. |
+| 8 | Otworzyć Listę. | Przy każdym barze jest odległość od lokalizacji, taka sama jak w panelu „W pobliżu” (np. Zielony Kufel 306 m, Kameralna 741 m). Daleka Przystań, której nie ma w panelu, ma 4,0 km. |
 | 9 | Zamknąć Listę. W Sensors zmienić lokalizację na szerokość `51` i długość `17` (poza Wrocławiem) i kliknąć przycisk lokalizacji. | Mapa przesuwa się poza Wrocław, a panel „W pobliżu” pokazuje „Brak barów w pobliżu”. |
 | 10 | Zamknąć panel „W pobliżu”, a w Sensors ustawić Location z powrotem na „No override”. | — |
 

@@ -50,7 +50,7 @@ Vite wypisuje adresy w sieci lokalnej („Network”). Na telefonie podłączony
 | `App.css` | Style wszystkich komponentów, na końcu reguły dla telefonu |
 | `drinkCategories.js` | Polskie nazwy kategorii napojów z tabeli `drinks` |
 | `topPodium.js` | Liczba kufli dla miejsc w TOP |
-| `geoDistance.js` | Odległość między dwoma punktami (wzór haversine) i jej zapis w m / km |
+| `geoDistance.js` | Odległość między dwoma punktami na elipsoidzie WGS84 (jak `ST_Distance` w PostGIS) i jej zapis w m / km |
 | `fetchOsrmRoute.js` | Trasa pieszo lub samochodem z publicznych serwerów OSRM |
 | `fetchGeocode.js` | Podpowiedzi adresów z Nominatim (przez proxy `/nominatim`) |
 | `useSheetDrag.js` | Hook do przeciągania panelu w pionie palcem: zwijanie nawigacji i zamykanie okienka baru na telefonie |
