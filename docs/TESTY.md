@@ -98,6 +98,26 @@ Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany.
 | 13 | Wpisać `15,00` i kliknąć „Zapisz cenę”. | „Cena zapisana (+5 pkt)”, okienko i marker pokazują 15,00 zł, bo aktualna cena to najnowszy wpis. Konto A ma teraz 10 punktów, konto B dalej 2. |
 | 14 | Wylogować się. | — |
 
+## TS.05 Ulubione
+
+Powiązanie: WB.08, WF.14, WF.15, HU.08 (T5).
+
+Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany, konta A i B nie mają ulubionych.
+
+| # | Krok | Oczekiwany wynik |
+|---|---|---|
+| 1 | Otworzyć Listę i kliknąć gwiazdkę przed nazwą „Pod Ratuszem”. | Otwiera się okno logowania, a gwiazdka zostaje pusta (ulubione ma tylko zalogowany). |
+| 2 | Zamknąć okno logowania i Listę, a potem kliknąć na mapie przycisk z gwiazdką „Tylko ulubione” (obok przełącznika cena / ocena). | Otwiera się okno logowania, a mapa dalej pokazuje wszystkie bary. |
+| 3 | Zalogować się kontem A, otworzyć Listę i kliknąć gwiazdki przy „Pod Ratuszem” i „Piwnica Kupiecka”. | Obie gwiazdki są wypełnione (WF.14). |
+| 4 | Zamknąć Listę i kliknąć „Tylko ulubione”. | Przycisk jest wciśnięty, a na mapie zostają tylko markery Pod Ratuszem i Piwnicy Kupieckiej (WF.15). |
+| 5 | Kliknąć marker Pod Ratuszem, a w nagłówku okienka baru kliknąć gwiazdkę. | Gwiazdka w okienku jest pusta, a marker Pod Ratuszem znika z mapy. Zostaje tylko Piwnica Kupiecka. |
+| 6 | Zamknąć okienko baru i wylogować się. | Przycisk „Tylko ulubione” nie jest wciśnięty, a mapa pokazuje wszystkie bary, bo gość nie ma ulubionych. |
+| 7 | Zalogować się kontem B. | Przycisk znowu jest wciśnięty, ale B nie ma ulubionych: na mapie nie ma markerów barów, jest komunikat „Brak ulubionych barów”. |
+| 8 | Wylogować się i zalogować kontem A. | Na mapie jest tylko marker Piwnicy Kupieckiej, bo ulubione należą do konta. |
+| 9 | Odświeżyć stronę (F5) i otworzyć Listę. | Konto A dalej jest zalogowane, a filtr jest wyłączony (nie jest zapamiętywany). Na Liście wypełniona jest tylko gwiazdka przy Piwnicy Kupieckiej, bo ulubione są zapisane w bazie. |
+| 10 | W konsoli SQL: `SELECT u.email, b.name FROM favorites f JOIN users u ON u.id = f.user_id JOIN bars b ON b.id = f.bar_id WHERE u.email LIKE 'tester%';` | Jeden wiersz: `tester1@test.pl`, `Piwnica Kupiecka`. Pod Ratuszem nie ma w tabeli, bo usunięcie z ulubionych kasuje wiersz, zamiast ustawiać `is_active` (T5). |
+| 11 | Kliknąć gwiazdkę przy Piwnicy Kupieckiej i wylogować się. | Gwiazdka jest pusta, a konta A i B znowu nie mają ulubionych. |
+
 ## Wyniki
 
 Po przejściu scenariusza dopisuje się wiersz. W „Uwagach” zapisuje się, który krok się nie zgadzał i co było zamiast oczekiwanego wyniku.
