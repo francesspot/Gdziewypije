@@ -157,6 +157,33 @@ TOP liczy zdarzenia z bieżącego miesiąca: dodane lub zmienione oceny i dodani
 | 6 | Kliknąć „Lista” w nagłówku TOP i usunąć Nocny Szlak z ulubionych (gwiazdka). Wrócić do TOP. | Po prawej znowu jest Zielony Kufel 4.0. |
 | 7 | Wylogować się. | — |
 
+## TS.08 Panel administratora
+
+Powiązanie: WB.11, WF.18, WNF.06, HU.11, diagram stanów ceny (etap 2).
+
+Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany, działa Swagger (`http://127.0.0.1:8000/docs`).
+
+| # | Krok | Oczekiwany wynik |
+|---|---|---|
+| 1 | Zalogować się kontem A i kliknąć „Tester1”. Zamknąć okno konta i otworzyć okienko baru Pod Ratuszem. | W oknie konta nie ma przycisku „Panel administratora”, a przy cenach w okienku baru nie ma przycisku „wyłącz” (WNF.06). |
+| 2 | W Swaggerze: `POST /auth/login` z e-mailem `tester1@test.pl` i hasłem `haslo1234`, skopiować `access_token`, wkleić go po kliknięciu „Authorize” i wywołać `GET /admin/bars`. | Odpowiedź 403 z `"detail": "Brak uprawnień administratora"`. Backend sprawdza rolę niezależnie od interfejsu (WNF.06). |
+| 3 | Wylogować się w aplikacji. W konsoli SQL: `UPDATE users SET role = 'admin' WHERE email = 'tester2@test.pl';` | `UPDATE 1`. |
+| 4 | Zalogować się kontem B, kliknąć „Tester2”, potem „Panel administratora”. | Otwiera się panel z zakładkami „Bary” i „Napoje”. Na liście barów jest Zamknięty Lokal z dopiskiem „wyłączony”. |
+| 5 | Kliknąć „Dodaj bar” i od razu „Zapisz”. | Pod polami: „Podaj nazwę”, „Podaj liczbę od -90 do 90” i „Podaj liczbę od -180 do 180”. Bar nie powstaje. |
+| 6 | Wpisać nazwę `Bar Testowy`, adres `ul. Testowa 1`, szerokość `51,1085`, długość `17,03` i kliknąć „Zapisz”. | Na liście jest Bar Testowy z adresem „ul. Testowa 1”. Po zamknięciu panelu na mapie jest jego marker z oceną „–”, a na Liście jest w sekcji „Bez ocen”. |
+| 7 | W panelu kliknąć „Edytuj” przy Bar Testowy, zmienić nazwę na `Bar Próbny` i kliknąć „Zapisz”. | Na liście jest Bar Próbny zamiast Baru Testowego. Na mapie i Liście też jest nowa nazwa. |
+| 8 | Kliknąć „Wyłącz” przy Bar Próbny i zamknąć panel. | W panelu bar ma dopisek „wyłączony” i przycisk „Włącz”. Na mapie i Liście go nie ma. |
+| 9 | W konsoli SQL: `SELECT name, is_active FROM bars WHERE name = 'Bar Próbny';` | Jeden wiersz z `is_active = f`: bar jest wyłączony, a nie usunięty. |
+| 10 | Otworzyć panel, kliknąć „Włącz” przy Bar Próbny i zamknąć panel. | Bar Próbny wraca na mapę i do sekcji „Bez ocen” na Liście. |
+| 11 | W panelu przejść do zakładki „Napoje”, kliknąć „Dodaj napój”, wpisać nazwę `Piwo lane`, pojemność `0` i kliknąć „Zapisz”. | Pod pojemnością: „Podaj pojemność w ml jako dodatnią liczbę całkowitą”. |
+| 12 | Zmienić pojemność na `500` i kliknąć „Zapisz”. | Pod formularzem: „Napój o tej nazwie i pojemności już istnieje” (409, `UNIQUE (name, volume_ml)`). |
+| 13 | Zmienić nazwę na `Piwo pszeniczne` i kliknąć „Zapisz”. | Na liście napojów jest „Piwo pszeniczne 500 ml” z kategorią „piwo”. |
+| 14 | Zamknąć panel, otworzyć okienko Kameralnej, kliknąć „Zgłoś cenę” i rozwinąć listę napojów. | Na liście jest „Piwo pszeniczne 500 ml”. |
+| 15 | Kliknąć „anuluj” w formularzu ceny. W zakładce „Napoje” panelu wyłączyć Piwo pszeniczne („Wyłącz”) i zamknąć panel. Otworzyć formularz ceny w Kameralnej jeszcze raz. | Napój ma w panelu dopisek „wyłączony”, a w formularzu ceny go nie ma. |
+| 16 | Otworzyć okienko Pod Ratuszem. | Przy każdej cenie jest przycisk „wyłącz”. Piwo lane 500 ml kosztuje 14,00 zł. |
+| 17 | Kliknąć „wyłącz” przy Piwie lanym 500 ml i potwierdzić w oknie przeglądarki „Wyłączyć cenę: Piwo lane 500 ml, 14,00 zł?”. | Komunikat „Cena wyłączona”. Piwo lane 500 ml kosztuje teraz 12,00 zł i ma etykietę „do weryfikacji”, bo aktualna stała się poprzednia cena z historii, potwierdzona 120 dni temu. Marker Pod Ratuszem w trybie cen (przycisk „$”) pokazuje 12,00 zł. |
+| 18 | Wylogować się. | — |
+
 ## Wyniki
 
 Po przejściu scenariusza dopisuje się wiersz. W „Uwagach” zapisuje się, który krok się nie zgadzał i co było zamiast oczekiwanego wyniku.
