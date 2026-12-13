@@ -139,6 +139,24 @@ Lokalizację ustawia się w narzędziach deweloperskich, żeby wyniki nie zależ
 | 9 | Zamknąć Listę. W Sensors zmienić lokalizację na szerokość `51` i długość `17` (poza Wrocławiem) i kliknąć przycisk lokalizacji. | Mapa przesuwa się poza Wrocław, a panel „W pobliżu” pokazuje „Brak barów w pobliżu”. |
 | 10 | Zamknąć panel „W pobliżu”, a w Sensors ustawić Location z powrotem na „No override”. | — |
 
+## TS.07 Top 3 miesiąca
+
+Powiązanie: WB.09, WF.16, WNF.04, HU.09, Q3.
+
+Warunek początkowy: wykonany TS.01, konta A i B nie mają ulubionych (TS.05 kończy się bez nich), nikt nie jest zalogowany. Dane testowe wgrane w bieżącym miesiącu, bo ich oceny i ulubione mają datę wgrania. Po wgraniu w poprzednim miesiącu żaden bar nie ma zdarzeń z tego miesiąca i TOP pokazuje „Brak barów w tym miesiącu”.
+
+TOP liczy zdarzenia z bieżącego miesiąca: dodane lub zmienione oceny i dodania do ulubionych. Bar musi mieć co najmniej 3 zdarzenia, a przy remisie wyżej jest bar z wyższą średnią oceną (widok `v_top_month`).
+
+| # | Krok | Oczekiwany wynik |
+|---|---|---|
+| 1 | Kliknąć „TOP” na pasku narzędzi (ikona podium). | Trzy stosy kufli: w środku Pod Ratuszem 4.6 (5 kufli), po lewej Bar Odrzański 4.5 (4 kufle), po prawej Zielony Kufel 4.0 (2 kufle) (WF.16). |
+| 2 | W konsoli SQL: `SELECT name, activity, avg_rating FROM v_top_month;` | Cztery wiersze: Pod Ratuszem 11 4.63, Bar Odrzański 6 4.50, Zielony Kufel 3 4.00, Nocny Szlak 3 2.67. TOP pokazuje pierwsze trzy (Q3, `LIMIT 3`). |
+| 3 | Porównać Zielony Kufel z Nocnym Szlakiem. | Oba bary mają po 3 zdarzenia, a Zielony Kufel jest w TOP, bo ma wyższą średnią (4.0 wobec 2.7). |
+| 4 | Sprawdzić, czy w wyniku z kroku 2 są Piwnica Kupiecka i Daleka Przystań. | Nie ma ich, bo mają mniej niż 3 zdarzenia (1 i 2). Zielony Kufel ma 5 ocen, ale liczą się tylko 3 z tego miesiąca, bo 2 są sprzed dwóch miesięcy (HU.09: ranking liczony od nowa co miesiąc). |
+| 5 | Zalogować się kontem A, otworzyć Listę i kliknąć gwiazdkę przy „Nocny Szlak”. Kliknąć „TOP” w nagłówku Listy. | Po prawej jest teraz Nocny Szlak 2.7, bo ma 4 zdarzenia, a Zielony Kufel 3. TOP zmienia się od razu, bez przeładowania strony (WNF.04). |
+| 6 | Kliknąć „Lista” w nagłówku TOP i usunąć Nocny Szlak z ulubionych (gwiazdka). Wrócić do TOP. | Po prawej znowu jest Zielony Kufel 4.0. |
+| 7 | Wylogować się. | — |
+
 ## Wyniki
 
 Po przejściu scenariusza dopisuje się wiersz. W „Uwagach” zapisuje się, który krok się nie zgadzał i co było zamiast oczekiwanego wyniku.
