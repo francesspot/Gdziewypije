@@ -118,6 +118,27 @@ Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany, konta A i B nie m
 | 10 | W konsoli SQL: `SELECT u.email, b.name FROM favorites f JOIN users u ON u.id = f.user_id JOIN bars b ON b.id = f.bar_id WHERE u.email LIKE 'tester%';` | Jeden wiersz: `tester1@test.pl`, `Piwnica Kupiecka`. Pod Ratuszem nie ma w tabeli, bo usunięcie z ulubionych kasuje wiersz, zamiast ustawiać `is_active` (T5). |
 | 11 | Kliknąć gwiazdkę przy Piwnicy Kupieckiej i wylogować się. | Gwiazdka jest pusta, a konta A i B znowu nie mają ulubionych. |
 
+## TS.06 Bary w pobliżu
+
+Powiązanie: WB.10, WF.17, WNF.05, HU.10, Q1.
+
+Warunek początkowy: przeglądarka Chrome (lub Edge), strona nie ma jeszcze zgody na lokalizację, nikt nie musi być zalogowany.
+
+Lokalizację ustawia się w narzędziach deweloperskich, żeby wyniki nie zależały od miejsca, w którym siedzi tester. Bez importu z OSM w promieniu są tylko bary testowe. Po imporcie panel „W pobliżu” pokazuje też zaimportowane bary, a bary testowe mają te same odległości i kolejność względem siebie.
+
+| # | Krok | Oczekiwany wynik |
+|---|---|---|
+| 1 | Otworzyć narzędzia deweloperskie (F12) → ⋮ → More tools → Sensors. W polu Location wybrać „Other…” i wpisać szerokość `51.11` i długość `17.032` (Rynek, przy barze Pod Ratuszem). | — |
+| 2 | Kliknąć na mapie przycisk z celownikiem „Pokaż swoją lokalizację” (pod przyciskami + i −), a w pytaniu przeglądarki o lokalizację odmówić. | Komunikat „Bez zgody na lokalizację mapa działa dalej.”. Na mapie nie ma znacznika lokalizacji, nie otwiera się panel „W pobliżu” (WNF.05). |
+| 3 | Kliknąć marker Pod Ratuszem, potem otworzyć Listę. | Okienko baru i Lista działają normalnie. Na Liście nie ma odległości przy barach. |
+| 4 | Kliknąć ikonę po lewej stronie paska adresu, zezwolić stronie na lokalizację i odświeżyć stronę (F5). | — |
+| 5 | Kliknąć przycisk lokalizacji (jeśli przeglądarka zapyta o zgodę, zezwolić). | Mapa przybliża się do Rynku i pokazuje strzałkę lokalizacji. Otwiera się panel „W pobliżu” z barami w promieniu 2 km, od najbliższego: Pod Ratuszem 0 m, Piwnica Kupiecka 119 m, Zielony Kufel 306 m, Nocny Szlak 668 m, Kameralna 741 m, Bar Odrzański 1,1 km (Q1, WF.17). |
+| 6 | Sprawdzić, czy w panelu „W pobliżu” są Daleka Przystań i Zamknięty Lokal. | Nie ma ich. Daleka Przystań jest około 4 km od Rynku, poza promieniem. Zamknięty Lokal jest tylko 131 m od Rynku, ale jest wyłączony (`is_active = false`). |
+| 7 | Kliknąć „Kameralna” w panelu „W pobliżu”. | Otwiera się okienko baru Kameralna. |
+| 8 | Otworzyć Listę. | Przy barach jest odległość od lokalizacji, np. Pod Ratuszem 0 m, Piwnica Kupiecka 119 m, Bar Odrzański 1,1 km. |
+| 9 | Zamknąć Listę. W Sensors zmienić lokalizację na szerokość `51` i długość `17` (poza Wrocławiem) i kliknąć przycisk lokalizacji. | Mapa przesuwa się poza Wrocław, a panel „W pobliżu” pokazuje „Brak barów w pobliżu”. |
+| 10 | Zamknąć panel „W pobliżu”, a w Sensors ustawić Location z powrotem na „No override”. | — |
+
 ## Wyniki
 
 Po przejściu scenariusza dopisuje się wiersz. W „Uwagach” zapisuje się, który krok się nie zgadzał i co było zamiast oczekiwanego wyniku.
