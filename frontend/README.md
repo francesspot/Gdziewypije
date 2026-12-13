@@ -17,6 +17,7 @@ npm run dev       # serwer deweloperski: http://127.0.0.1:5173
 npm run build     # wersja produkcyjna w dist/
 npm run preview   # podgląd wersji z dist/
 npm run lint      # oxlint
+npm run test:e2e  # testy Playwright (opis niżej)
 ```
 
 ## Połączenie z backendem
@@ -37,6 +38,27 @@ Vite wypisuje adresy w sieci lokalnej („Network”). Na telefonie podłączony
 
 - Zapora Windows przy sieci z profilem „Publiczna” blokuje połączenia przychodzące. Trzeba zezwolić Node.js na dostęp albo zmienić profil sieci na „Prywatna”.
 - Przeglądarki udostępniają lokalizację tylko przez HTTPS albo na `localhost`, więc pod adresem `http://192.168...` przycisk lokalizacji pokazuje komunikat, a reszta aplikacji działa. Lokalizację na Androidzie można sprawdzić przez USB: w Chrome na komputerze `chrome://inspect#devices` → Port forwarding `5173` → `localhost:5173`, zwykłe `npm run dev` i na telefonie `http://localhost:5173`.
+
+## Testy Playwright
+
+Katalog `e2e/` zawiera automatyczne wersje scenariuszy TS.01 (rejestracja i logowanie, kroki 1–7) i TS.02 (ranking i wyszukiwarka) z [`docs/TESTY.md`](../docs/TESTY.md). Test klika w aplikacji w przeglądarce Chromium tak jak użytkownik.
+
+Przed pierwszym uruchomieniem trzeba jednorazowo pobrać przeglądarkę:
+
+```
+npx playwright install chromium
+```
+
+Uruchomienie:
+
+```
+npm run test:e2e
+```
+
+- Backend musi działać, a baza mieć świeże dane testowe z `03_testdata.sql`, tak jak w ręcznym TS.02. Import z OSM nie przeszkadza.
+- Frontend uruchamia się sam (`webServer` w `playwright.config.js`). Jeśli `npm run dev` już działa, Playwright go używa.
+- TS.01 przy każdym uruchomieniu zakłada nowe konto `e2e-<czas>@test.pl`, a TS.02 tylko czyta dane, więc testy da się powtarzać bez resetu bazy.
+- Przy błędzie zrzut ekranu i zapis przebiegu testu są w `test-results/`. Zapis otwiera `npx playwright show-trace <ścieżka do trace.zip>`.
 
 ## Struktura `src/`
 

@@ -2,6 +2,8 @@
 
 Ręczne scenariusze testowe aplikacji (F-14). Sprawdzają przez interfejs, tak jak robi to użytkownik, wszystkie transakcje T1–T5 i zapytania Q1–Q3 z raportu etapu 2 oraz panel administratora.
 
+TS.01 (kroki 1–7) i TS.02 mają też wersje automatyczne w Playwright: `frontend/e2e/`, uruchomienie w [`frontend/README.md`](../frontend/README.md#testy-playwright).
+
 ## Przygotowanie
 
 1. Baza utworzona od zera według [`README.md`](../README.md), razem z danymi testowymi `03_testdata.sql` wgranymi w bieżącym miesiącu (TS.07 liczy tylko zdarzenia z tego miesiąca). Import barów z OSM nie jest potrzebny. Jeśli był uruchomiony, zaimportowane bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc ranking i pozostałe wyniki się nie zmieniają. Różnice są tylko w wyszukiwarce (TS.02, krok 5) i w panelu „W pobliżu” (TS.06).

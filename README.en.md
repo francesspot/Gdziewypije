@@ -115,13 +115,14 @@ After refreshing the page, the account window shows a "Panel administratora" (ad
 
 - Backend: `pytest` in the `backend/` directory with the environment active (the tests need a running database with `01_schema.sql`).
 - Frontend: `npm run lint` and `npm run build` in the `frontend/` directory.
+- Playwright browser tests: `npm run test:e2e` in the `frontend/` directory. They are automated versions of TS.01 and TS.02, need a running backend with the test data, and the first run needs `npx playwright install chromium`. Details: [`frontend/README.md`](frontend/README.md#testy-playwright) (in Polish).
 - Manual test scenarios (sign-up, ranking, rating, price submission and confirmation, favorites, nearby bars, top of the month, admin panel): [`docs/TESTY.md`](docs/TESTY.md) (in Polish).
 
 ## 📁 Repository structure
 
 ```
 backend/   FastAPI app (API endpoints, OSM bar import, tests)
-frontend/  React (Vite) + Leaflet app
+frontend/  React (Vite) + Leaflet app, Playwright tests
 db/        SQL scripts: schema, seed data, test data
 docs/      stage 1 and 2 reports, test scenarios
 ```

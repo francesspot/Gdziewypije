@@ -41,6 +41,8 @@ Przypadki użycia, transakcje i zapytania z raportu etapu 2 w interfejsie oraz s
 | Q3 top 3 miesiąca | TOP | TS.07 |
 | WF.18 zarządzanie barami i napojami | Konto → „Panel administratora”, okienko baru → „wyłącz” przy cenie | TS.08 |
 
+TS.01 i TS.02 mają też wersje automatyczne w Playwright (`frontend/e2e/`, uruchomienie w [`frontend/README.md`](../frontend/README.md#testy-playwright)).
+
 ## Zmiany względem raportów
 
 Raporty etapów 1 i 2 są oddane jako PDF, więc zmiany założeń wprowadzone w czasie implementacji są opisane tutaj. Pozostałe wymagania, transakcje i zapytania działają tak, jak w raportach.

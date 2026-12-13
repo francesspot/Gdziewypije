@@ -113,13 +113,14 @@ Po odświeżeniu strony w oknie konta pojawia się przycisk „Panel administrat
 
 - Backend: `pytest` w katalogu `backend/` z aktywnym środowiskiem (testy wymagają działającej bazy z `01_schema.sql`).
 - Frontend: `npm run lint` i `npm run build` w katalogu `frontend/`.
+- Testy przeglądarkowe Playwright: `npm run test:e2e` w katalogu `frontend/`. To automatyczne wersje TS.01 i TS.02, wymagają działającego backendu z danymi testowymi, a przed pierwszym uruchomieniem `npx playwright install chromium`. Szczegóły: [`frontend/README.md`](frontend/README.md#testy-playwright).
 - Ręczne scenariusze testowe (rejestracja, ranking, ocena, zgłoszenie i potwierdzenie ceny, ulubione, bary w pobliżu, top 3 miesiąca, panel administratora): [`docs/TESTY.md`](docs/TESTY.md).
 
 ## 📁 Struktura repozytorium
 
 ```
 backend/   aplikacja FastAPI (ścieżki API, import barów z OSM, testy)
-frontend/  aplikacja React (Vite) + Leaflet
+frontend/  aplikacja React (Vite) + Leaflet, testy Playwright
 db/        skrypty SQL: schemat, dane początkowe, dane testowe
 docs/      raporty etapów 1 i 2, scenariusze testowe
 ```
