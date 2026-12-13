@@ -27,7 +27,7 @@ Transakcje i zapytania z raportu etapu 2 w kodzie:
 
 Uruchomienie, połączenie z backendem i struktura kodu: [`frontend/README.md`](../frontend/README.md). Uruchomienie całej aplikacji od zera i opis ekranów: [`README.md`](../README.md).
 
-Przypadki użycia z raportu etapu 2 w interfejsie i scenariusze, które je sprawdzają ([`TESTY.md`](TESTY.md)):
+Przypadki użycia, transakcje i zapytania z raportu etapu 2 w interfejsie oraz scenariusze, które je sprawdzają ([`TESTY.md`](TESTY.md)):
 
 | Raport | Ekran | Scenariusz |
 |---|---|---|
@@ -35,7 +35,11 @@ Przypadki użycia z raportu etapu 2 w interfejsie i scenariusze, które je spraw
 | PU.02 zgłoszenie ceny (T2) | Okienko baru → „Zgłoś cenę” | TS.04 |
 | PU.03 potwierdzenie ceny (T3) | Okienko baru → „Zgadza się” / „Inna cena” | TS.04 |
 | PU.04 ocena baru (T4) | Okienko baru → „Twoja ocena” | TS.03 |
+| T5 ulubione | Gwiazdka na Liście i w okienku baru, mapa → „Tylko ulubione” | TS.05 |
+| Q1 bary w pobliżu | Mapa → „Pokaż swoją lokalizację” → panel „W pobliżu” | TS.06 |
 | Q2 ranking | Lista | TS.02 |
+| Q3 top 3 miesiąca | TOP | TS.07 |
+| WF.18 zarządzanie barami i napojami | Konto → „Panel administratora”, okienko baru → „wyłącz” przy cenie | TS.08 |
 
 ## Zmiany względem raportów
 

@@ -1,12 +1,12 @@
 # Scenariusze testowe
 
-Ręczne scenariusze testowe aplikacji (F-14). Sprawdzają rejestrację, ranking, ocenę baru oraz zgłoszenie i potwierdzenie ceny przez interfejs, tak jak robi to użytkownik.
+Ręczne scenariusze testowe aplikacji (F-14). Sprawdzają przez interfejs, tak jak robi to użytkownik, wszystkie transakcje T1–T5 i zapytania Q1–Q3 z raportu etapu 2 oraz panel administratora.
 
 ## Przygotowanie
 
-1. Baza utworzona od zera według [`README.md`](../README.md), razem z danymi testowymi `03_testdata.sql`. Import barów z OSM nie jest potrzebny. Jeśli był uruchomiony, zaimportowane bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc ranking i pozostałe wyniki się nie zmieniają. Jedyna różnica jest opisana przy TS.02, krok 5.
+1. Baza utworzona od zera według [`README.md`](../README.md), razem z danymi testowymi `03_testdata.sql` wgranymi w bieżącym miesiącu (TS.07 liczy tylko zdarzenia z tego miesiąca). Import barów z OSM nie jest potrzebny. Jeśli był uruchomiony, zaimportowane bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc ranking i pozostałe wyniki się nie zmieniają. Różnice są tylko w wyszukiwarce (TS.02, krok 5) i w panelu „W pobliżu” (TS.06).
 2. Działają backend (`http://127.0.0.1:8000`) i frontend (`http://127.0.0.1:5173`).
-3. Scenariusze wykonuje się po kolei: TS.03 i TS.04 korzystają z kont z TS.01, a TS.02 zakłada świeże dane testowe, których TS.03 jeszcze nie zmienił.
+3. Scenariusze wykonuje się po kolei. TS.03–TS.05, TS.07 i TS.08 korzystają z kont z TS.01, a TS.02 zakłada świeże dane testowe, których TS.03 jeszcze nie zmienił. TS.07 zakłada, że konta nie mają ulubionych (TS.05 kończy się bez nich). TS.08 jest ostatni, bo zmienia rolę konta B i cenę piwa w Pod Ratuszem.
 4. Konta z `03_testdata.sql` mają zastępczy hash hasła, więc nie da się na nie zalogować. Scenariusze używają kont zakładanych w TS.01:
 
 | Konto | E-mail | Hasło | Nazwa |
@@ -14,7 +14,7 @@ Ręczne scenariusze testowe aplikacji (F-14). Sprawdzają rejestrację, ranking,
 | A | `tester1@test.pl` | `haslo1234` | `Tester1` |
 | B | `tester2@test.pl` | `haslo1234` | `Tester2` |
 
-Ponowne przejście wymaga resetu bazy (`docker compose down -v` i skrypty od nowa), bo konta już istnieją, a oceny i ceny są zmienione.
+Ponowne przejście wymaga resetu bazy (`docker compose down -v` i skrypty od nowa), bo konta już istnieją, a oceny, ceny, bary i napoje są zmienione.
 
 Punkty użytkowników nie są widoczne w interfejsie, więc sprawdza się je w konsoli SQL:
 

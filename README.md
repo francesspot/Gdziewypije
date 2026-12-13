@@ -113,7 +113,7 @@ Po odświeżeniu strony w oknie konta pojawia się przycisk „Panel administrat
 
 - Backend: `pytest` w katalogu `backend/` z aktywnym środowiskiem (testy wymagają działającej bazy z `01_schema.sql`).
 - Frontend: `npm run lint` i `npm run build` w katalogu `frontend/`.
-- Ręczne scenariusze testowe (rejestracja, ranking, ocena, zgłoszenie i potwierdzenie ceny): [`docs/TESTY.md`](docs/TESTY.md).
+- Ręczne scenariusze testowe (rejestracja, ranking, ocena, zgłoszenie i potwierdzenie ceny, ulubione, bary w pobliżu, top 3 miesiąca, panel administratora): [`docs/TESTY.md`](docs/TESTY.md).
 
 ## 📁 Struktura repozytorium
 
