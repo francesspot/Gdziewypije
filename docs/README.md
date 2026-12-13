@@ -4,7 +4,6 @@ Dokumentacja projektu jest wiążąca dla kodu.
 
 - `Etap1_Gdziewypije.pdf` – raport etapu 1: zakres, wymagania WB, historyjki HU
 - `Etap2_Gdziewypije.pdf` – raport etapu 2: ERD, transakcje T, zapytania Q, wymagania WF/WNF, przypadki użycia PU
-- `ZADANIA.md` – lista zadań etapów 3 i 4 z kryteriami „gotowe, gdy…”
 - `TESTY.md` – ręczne scenariusze testowe aplikacji
 
 ## Backend (etap 3)

@@ -121,7 +121,7 @@ Po odświeżeniu strony w oknie konta pojawia się przycisk „Panel administrat
 backend/   aplikacja FastAPI (ścieżki API, import barów z OSM, testy)
 frontend/  aplikacja React (Vite) + Leaflet
 db/        skrypty SQL: schemat, dane początkowe, dane testowe
-docs/      raporty etapów 1 i 2, lista zadań, scenariusze testowe
+docs/      raporty etapów 1 i 2, scenariusze testowe
 ```
 
 Dokumentacja projektu i powiązanie transakcji T1–T5 oraz zapytań Q1–Q3 z kodem: [`docs/README.md`](docs/README.md).

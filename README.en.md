@@ -123,7 +123,7 @@ After refreshing the page, the account window shows a "Panel administratora" (ad
 backend/   FastAPI app (API endpoints, OSM bar import, tests)
 frontend/  React (Vite) + Leaflet app
 db/        SQL scripts: schema, seed data, test data
-docs/      stage 1 and 2 reports, task list, test scenarios
+docs/      stage 1 and 2 reports, test scenarios
 ```
 
 Project documentation and how transactions T1–T5 and queries Q1–Q3 map to the code: [`docs/README.md`](docs/README.md) (in Polish).
