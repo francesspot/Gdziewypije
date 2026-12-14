@@ -25,7 +25,7 @@ A web app for finding bars in Wrocław that brings together **location, rating a
 
 The interface is in Polish; labels below are given in Polish with an English explanation.
 
-- **Map** (start screen): bar markers showing the rating or the price of a 500 ml draught beer ("brak danych", i.e. no data, when there is no price), a price / rating toggle, a "favorites only" filter and a location button.
+- **Map** (start screen): bar markers showing the rating or the price of the selected drink ("brak danych", i.e. no data, when there is no price), a price / rating toggle with a drink list (500 ml draught beer by default), a "favorites only" filter and a location button.
 - **Bar popup** (after clicking a marker or a name): rating and number of ratings, your own star rating, current prices with the "do weryfikacji" (needs verification) label, "Zgadza się" / "Inna cena" (correct / different price) buttons, price submission and a favorite star.
 - **Lista** (list): ranking by weighted rating ("Najlepsze" / "Najgorsze", best / worst), a "Bez ocen" (not rated) section and search by name.
 - **TOP**: the three most popular bars of the current month shown as stacks of beer mugs.
@@ -122,7 +122,7 @@ After refreshing the page, the account window shows a "Panel administratora" (ad
 - Backend: `pytest` in the `backend/` directory with the environment active (the tests need a running database with `01_schema.sql`).
 - Frontend: `npm run lint` and `npm run build` in the `frontend/` directory.
 - Playwright browser tests: `npm run test:e2e` in the `frontend/` directory. They are automated versions of TS.01 and TS.02, need a running backend with the test data, and the first run needs `npx playwright install chromium`. Details: [`frontend/README.md`](frontend/README.md#testy-playwright) (in Polish).
-- Manual test scenarios (sign-up, ranking, rating, price submission and confirmation, favorites, nearby bars, top of the month, admin panel): [`docs/TESTY.md`](docs/TESTY.md) (in Polish).
+- Manual test scenarios (sign-up, ranking, rating, price submission and confirmation, favorites, nearby bars, top of the month, admin panel, drink prices on the map): [`docs/TESTY.md`](docs/TESTY.md) (in Polish).
 
 ## 📁 Repository structure
 

@@ -23,7 +23,7 @@ Aplikacja webowa do szukania barów we Wrocławiu, która zbiera w jednym miejsc
 
 ## 🖥️ Ekrany
 
-- **Mapa** (ekran startowy): markery barów z oceną albo ceną piwa lanego 500 ml („brak danych”, gdy ceny nie ma), przełącznik cena / ocena, filtr „tylko ulubione” i przycisk lokalizacji.
+- **Mapa** (ekran startowy): markery barów z oceną albo ceną wybranego napoju („brak danych”, gdy ceny nie ma), przełącznik cena / ocena z listą napojów (domyślnie piwo lane 500 ml), filtr „tylko ulubione” i przycisk lokalizacji.
 - **Okienko baru** (po kliknięciu markera lub nazwy): ocena i liczba ocen, własna ocena gwiazdkami, aktualne ceny z oznaczeniem „do weryfikacji”, przyciski „Zgadza się” / „Inna cena”, zgłoszenie ceny i gwiazdka ulubionych.
 - **Lista**: ranking według oceny ważonej („Najlepsze” / „Najgorsze”), sekcja „Bez ocen” i wyszukiwarka po nazwie.
 - **TOP**: trzy najpopularniejsze bary bieżącego miesiąca jako stosy kufli.
@@ -120,7 +120,7 @@ Po odświeżeniu strony w oknie konta pojawia się przycisk „Panel administrat
 - Backend: `pytest` w katalogu `backend/` z aktywnym środowiskiem (testy wymagają działającej bazy z `01_schema.sql`).
 - Frontend: `npm run lint` i `npm run build` w katalogu `frontend/`.
 - Testy przeglądarkowe Playwright: `npm run test:e2e` w katalogu `frontend/`. To automatyczne wersje TS.01 i TS.02, wymagają działającego backendu z danymi testowymi, a przed pierwszym uruchomieniem `npx playwright install chromium`. Szczegóły: [`frontend/README.md`](frontend/README.md#testy-playwright).
-- Ręczne scenariusze testowe (rejestracja, ranking, ocena, zgłoszenie i potwierdzenie ceny, ulubione, bary w pobliżu, top 3 miesiąca, panel administratora): [`docs/TESTY.md`](docs/TESTY.md).
+- Ręczne scenariusze testowe (rejestracja, ranking, ocena, zgłoszenie i potwierdzenie ceny, ulubione, bary w pobliżu, top 3 miesiąca, panel administratora, ceny napojów na mapie): [`docs/TESTY.md`](docs/TESTY.md).
 
 ## 📁 Struktura repozytorium
 

@@ -81,7 +81,7 @@ Komponenty w `src/components/`:
 
 | Komponent | Ekran |
 |---|---|
-| `MapScreen` | Mapa z markerami, przełącznik cena / ocena, filtr ulubionych, lokalizacja i trasa |
+| `MapScreen` | Mapa z markerami, przełącznik cena / ocena z wyborem napoju, filtr ulubionych, lokalizacja i trasa |
 | `BarPopup`, `RatingStars`, `FavoriteStar`, `PriceReportForm` | Okienko baru: ocena, ceny, potwierdzanie i zgłaszanie ceny, ulubione |
 | `LeftToolRail` | Pasek z przyciskami Nawigacja, Lista i TOP: na komputerze po lewej, na telefonie na dole z podpisami |
 | `ListPanel` | Ranking z wyszukiwarką i sekcją „Bez ocen” |

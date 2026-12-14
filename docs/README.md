@@ -35,6 +35,7 @@ Przypadki użycia, transakcje i zapytania z raportu etapu 2 w interfejsie oraz s
 | PU.02 zgłoszenie ceny (T2) | Okienko baru → „Zgłoś cenę” | TS.04 |
 | PU.03 potwierdzenie ceny (T3) | Okienko baru → „Zgadza się” / „Inna cena” | TS.04 |
 | PU.04 ocena baru (T4) | Okienko baru → „Twoja ocena” | TS.03 |
+| WB.02 cena napoju na mapie | Mapa → „$” i lista napojów pod przełącznikiem | TS.09 |
 | T5 ulubione | Gwiazdka na Liście i w okienku baru, mapa → „Tylko ulubione” | TS.05 |
 | Q1 bary w pobliżu | Mapa → „Pokaż swoją lokalizację” → panel „W pobliżu” | TS.06 |
 | Q2 ranking | Lista | TS.02 |

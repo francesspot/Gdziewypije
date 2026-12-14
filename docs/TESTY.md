@@ -1,6 +1,6 @@
 # Scenariusze testowe
 
-Ręczne scenariusze testowe aplikacji (F-14). Sprawdzają przez interfejs, tak jak robi to użytkownik, wszystkie transakcje T1–T5 i zapytania Q1–Q3 z raportu etapu 2 oraz panel administratora.
+Ręczne scenariusze testowe aplikacji (F-14). Sprawdzają przez interfejs, tak jak robi to użytkownik, wszystkie transakcje T1–T5 i zapytania Q1–Q3 z raportu etapu 2, panel administratora i ceny różnych napojów na mapie.
 
 TS.01 (kroki 1–7) i TS.02 mają też wersje automatyczne w Playwright: `frontend/e2e/`, uruchomienie w [`frontend/README.md`](../frontend/README.md#testy-playwright).
 
@@ -8,7 +8,7 @@ TS.01 (kroki 1–7) i TS.02 mają też wersje automatyczne w Playwright: `fronte
 
 1. Baza utworzona od zera według [`README.md`](../README.md), razem z danymi testowymi `03_testdata.sql` wgranymi w bieżącym miesiącu (TS.07 liczy tylko zdarzenia z tego miesiąca). Import barów z OSM nie jest potrzebny. Jeśli był uruchomiony, zaimportowane bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc ranking i pozostałe wyniki się nie zmieniają. Różnice są tylko w wyszukiwarce (TS.02, krok 5) i w panelu „W pobliżu” (TS.06).
 2. Działają backend (`http://127.0.0.1:8000`) i frontend (`http://127.0.0.1:5173`).
-3. Scenariusze wykonuje się po kolei. TS.03–TS.05, TS.07 i TS.08 korzystają z kont z TS.01, a TS.02 zakłada świeże dane testowe, których TS.03 jeszcze nie zmienił. TS.07 zakłada, że konta nie mają ulubionych (TS.05 kończy się bez nich). TS.08 jest ostatni, bo zmienia rolę konta B i cenę piwa w Pod Ratuszem.
+3. Scenariusze wykonuje się po kolei. TS.03–TS.05, TS.07 i TS.08 korzystają z kont z TS.01, a TS.02 zakłada świeże dane testowe, których TS.03 jeszcze nie zmienił. TS.07 zakłada, że konta nie mają ulubionych (TS.05 kończy się bez nich). TS.08 jest ostatni ze scenariuszy z kontami, bo zmienia rolę konta B i cenę piwa w Pod Ratuszem. TS.09 nie korzysta z tych danych.
 4. Markery Pod Ratuszem i Piwnicy Kupieckiej są 119 m od siebie, więc przy początkowym przybliżeniu jeden zasłania drugi. Przed kliknięciem markera trzeba przybliżyć mapę (kółko myszy albo „+”).
 5. Konta z `03_testdata.sql` mają zastępczy hash hasła, więc nie da się na nie zalogować. Scenariusze używają kont zakładanych w TS.01:
 
@@ -186,6 +186,22 @@ Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany, działa Swagger (
 | 16 | Otworzyć okienko Pod Ratuszem. | Przy każdej cenie jest przycisk „wyłącz”. Piwo lane 500 ml kosztuje 14,00 zł. |
 | 17 | Kliknąć „wyłącz” przy Piwie lanym 500 ml i potwierdzić w oknie przeglądarki „Wyłączyć cenę: Piwo lane 500 ml, 14,00 zł?”. | Komunikat „Cena wyłączona”. Piwo lane 500 ml kosztuje teraz 12,00 zł i ma etykietę „do weryfikacji”, bo aktualna stała się poprzednia cena z historii, potwierdzona 120 dni temu. Marker Pod Ratuszem w trybie cen (przycisk „$”) pokazuje 12,00 zł. |
 | 18 | Wylogować się. | — |
+
+## TS.09 Ceny różnych napojów na mapie
+
+Powiązanie: WB.02, WF.03, WF.04, HU.02.
+
+Warunek początkowy: dane testowe bez importu z OSM (zaimportowane bary nie mają cen, a ich markery zasłaniają bary testowe przy Rynku), nikt nie musi być zalogowany. Scenariusz korzysta z cen, których inne scenariusze nie zmieniają, więc można go wykonać w dowolnym momencie.
+
+| # | Krok | Oczekiwany wynik |
+|---|---|---|
+| 1 | Przybliżyć mapę na okolice Rynku i kliknąć „$” w przełączniku ocena / cena. | Pod przełącznikiem pojawia się lista napojów z wybranym „Piwo lane 500 ml”. Marker Piwnicy Kupieckiej pokazuje 13,00 zł, a Nocnego Szlaku „brak danych”. |
+| 2 | Wybrać z listy „Mojito 300 ml”. | Marker Pod Ratuszem pokazuje 28,00 zł, a pozostałe bary „brak danych” (WF.04). |
+| 3 | Wybrać „Aperol Spritz 300 ml”. | Piwnica Kupiecka pokazuje 30,00 zł, a pozostałe bary „brak danych”. |
+| 4 | Wybrać „Wino czerwone 150 ml”. | Bar Odrzański pokazuje 16,00 zł, a pozostałe bary „brak danych”. |
+| 5 | Kliknąć gwiazdkę w przełączniku. | Lista napojów znika, a markery pokazują oceny. |
+| 6 | Kliknąć „$”. | Lista wraca z wybranym „Wino czerwone 150 ml”, a Bar Odrzański znowu pokazuje 16,00 zł. Wybór napoju zostaje do odświeżenia strony. |
+| 7 | Rozwinąć listę napojów. | Są wszystkie aktywne napoje z katalogu: 17 z `02_seed.sql`. Po TS.08 nie ma wśród nich wyłączonego Piwa pszenicznego. |
 
 ## Wyniki
 

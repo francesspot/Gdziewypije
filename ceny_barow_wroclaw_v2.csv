@@ -1,0 +1,59 @@
+﻿bar,adres,napoj,cena_pln,pewnosc,czy_do_bazy,zrodlo,data_ceny,uwagi
+Pub Pod Trzema Miotłami,Ofiar Oświęcimskich 15,Mojito,22.00,wysoka,tak,https://menix.pl/wroclaw/pub-pod-trzema-miotlami,2026-01-07,W karcie jako Mohito (rum 40 ml)
+Pub Pod Trzema Miotłami,Ofiar Oświęcimskich 15,Shot wódki 40 ml,11.00,wysoka,tak,https://menix.pl/wroclaw/pub-pod-trzema-miotlami,2026-01-07,Najtańsza wódka 40 ml w karcie
+Setka,Kazimierza Wielkiego 50,"Piwo lane 0,5 l",17.00,wysoka,tak,https://setkawroclaw.pl/menu-napojow,2026-09-18,"Żywiec Lager/Białe/IPA 0,5 l. Starszy wynik wyszukiwarki podawał 12 zł, ale to był zestaw z nachosami; aktualna strona: 17 zł. Data = ostatnia modyfikacja strony"
+Setka,Kazimierza Wielkiego 50,Mojito,28.00,wysoka,tak,https://setkawroclaw.pl/menu-napojow,2026-09-18,
+Setka,Kazimierza Wielkiego 50,Gin z tonikiem,25.00,wysoka,tak,https://setkawroclaw.pl/menu-napojow,2026-09-18,W karcie jako Millhill's & Tonic
+Setka,Kazimierza Wielkiego 50,Shot wódki 40 ml,11.00,wysoka,tak,https://setkawroclaw.pl/menu-napojow,2026-09-18,Wyborowa 40 ml
+El Cubano,Nożownicza 1,"Piwo lane 0,5 l",20.00,wysoka,tak,https://menix.pl/wroclaw/el-cubano,2026-01-08,
+El Cubano,Nożownicza 1,Mojito,38.00,wysoka,tak,https://menix.pl/wroclaw/el-cubano,2026-01-08,
+El Cubano,Nożownicza 1,Shot wódki 40 ml,20.00,wysoka,tak,https://menix.pl/wroclaw/el-cubano,2026-01-08,
+El Cubano,Nożownicza 1,Lampka wina,30.00,wysoka,tak,https://menix.pl/wroclaw/el-cubano,2026-01-08,Wino białe lub czerwone 150 ml
+Le Barometre Bistro & Cocktail Bar,Rynek 42/lokal 2,Mojito,28.00,wysoka,tak,https://menix.pl/wroclaw/le-barometre-bistro-cocktail-bar,2026-01-07,
+Le Barometre Bistro & Cocktail Bar,Rynek 42/lokal 2,Gin z tonikiem,25.00,wysoka,tak,https://menix.pl/wroclaw/le-barometre-bistro-cocktail-bar,2026-01-07,W karcie jako Gin & Tonic
+Młoda Polska bistro & pianino,Plac Solny 4,"Piwo lane 0,5 l",20.00,wysoka,tak,https://menix.pl/wroclaw/mloda-polska-bistro-pianino,2026-09-02,"Brokreacja; w karcie tylko piwo, bez drinków"
+Bierhalle,Rynek Ratusz 24-27,"Piwo lane 0,5 l",19.00,srednia,tak,https://menix.pl/wroclaw/bierhalle-restauracja,2026-01-30,"Weizen 0,5 l; Pils i Marcowe tylko 0,4 l (19 i 21 zł). Strona nie zaznacza wprost, że piwo jest lane (własny browar). Ceny orientacyjne wg strony"
+SiSi Wrocław,Rzeźnicza 32-33,"Piwo lane 0,5 l",24.00,srednia,tak,https://sisiwroclaw.pl/pl/menu,brak daty,"Stella Artois 0,5 l (Hoegaarden 0,5 l: 28). Klub, ceny wysokie"
+SiSi Wrocław,Rzeźnicza 32-33,Mojito,44.00,srednia,tak,https://sisiwroclaw.pl/pl/menu,brak daty,
+SiSi Wrocław,Rzeźnicza 32-33,Gin z tonikiem,40.00,srednia,tak,https://sisiwroclaw.pl/pl/menu,brak daty,W karcie Gin & Tonic
+SiSi Wrocław,Rzeźnicza 32-33,Shot wódki 40 ml,23.00,srednia,tak,https://sisiwroclaw.pl/pl/menu,brak daty,"Wódka 4 cl, zakres 23-30 zł zależnie od marki; wzięta najtańsza"
+SiSi Wrocław,Rzeźnicza 32-33,Lampka wina,37.00,srednia,tak,https://sisiwroclaw.pl/pl/menu,brak daty,"Wino 150 ml, zakres 37-40 zł; wzięta najtańsza"
+La Sezam / Salon Bilardowy,Kuźnicza 10,"Piwo lane 0,5 l",13.00,srednia,tak,https://lasezam.pl/cennik/drink-bar-menu,2024-10,"Studencki 0,5 l 13 zł (Żywiec 0,5 l: 15). Karta z 10/2024, ponad rok temu: ceny mogły wzrosnąć"
+La Sezam / Salon Bilardowy,Kuźnicza 10,Mojito,25.00,srednia,tak,https://lasezam.pl/cennik/drink-bar-menu,2024-10,Karta z 10/2024
+La Sezam / Salon Bilardowy,Kuźnicza 10,Shot wódki 40 ml,11.00,srednia,tak,https://lasezam.pl/cennik/drink-bar-menu,2024-10,Wyborowa 40 ml. Karta z 10/2024
+Bernard,Rynek 35,"Piwo lane 0,5 l",20.00,srednia,tak,https://restauracja.bernard.wroclaw.pl/images/koktajle.pdf,brak daty,"Piwo pszeniczne beczkowe 0,5 l. Karta piwiarni (Rynek 35); w Waszej tabeli Bernard ma Rynek 36-37 (osobny lokal, bistro-wino): sprawdźcie, który to"
+Bernard,Rynek 35,Mojito,31.00,srednia,tak,https://restauracja.bernard.wroclaw.pl/images/koktajle.pdf,brak daty,j.w. adres
+Mixturium,Rynek 5,Gin z tonikiem,26.00,srednia,tak,https://restoreserve.pl/en/restaurants/mixturium-wroclaw,brak daty,W karcie Gin & Tonic. Mojito nie ma w karcie
+AleBrowar,Pawła Włodkowica 27,"Piwo lane 0,5 l",19.00,srednia,tak,https://alebrowar.ontap.pl/,brak daty,"Najtańsze 0,5 l z kranu (Pils, Witbier); mocniejsze 24-26 zł. Lista kranów zmienia się na bieżąco"
+Graciarnia,Kazimierza Wielkiego 43,"Piwo lane 0,5 l",20.00,niska,tak,https://untappd.com/v/graciarnia-pub-and-restaurant/6367286,brak daty,"Najtańsze 0,5 l z listy kranów (Weizen Kingpin); IPA 22-24 zł. Lista na Untappd bez daty"
+Casa de la Musica,Rynek Ratusz 11/12,"Piwo lane 0,5 l",12.00,niska,tak,https://pl.revieweuro.com/lower-silesian/casa-de-la-musica-182125,brak daty,"Opinia klienta (lane Żywiec 0,5 l). Google Maps (12.2026) potwierdza adres, ale nie ma cennika ani zdjęć menu (skrócony widok galerii bez logowania)"
+Pijalnia Wódki i Piwa,Rynek 13/14,"Piwo lane 0,5 l",13.00,niska,tak,https://www.pilsposten.com/en/wroclaw/pijalnia-wodki-i-piwa-jerzego,2026-03-16,"Serwis wpisuje lokal Pijalnia Wódki i Piwa Jerzego bez adresu; cena niepotwierdzona od 9 miesięcy. Google Maps (12.2026) potwierdza adres Rynek 13/14, ale nie ma cennika ani zdjęć menu (skrócony widok galerii bez logowania); oficjalna strona pwip.com.pl/menu/ jest nieaktualna"
+Przedwojenna,Świętego Mikołaja 81,"Piwo lane 0,5 l",11.00,niska,tak,https://gdziezjescwroclaw.com/miejsca/przedwojenna-swietego-mikolaja-81/,ok. 2025,"Opinia klienta; inny serwis podaje 11-14 zł (murowianka.pl/bar/przedwojenna/). Google Maps (12.2026) potwierdza adres, ale nie ma cennika ani zdjęć menu (skrócony widok galerii bez logowania)"
+Pinta Wrocław,,Mojito,37.00,srednia,tak,Menu PDF Pinta Wrocław 01/2026 (pintawroclaw.pl/menus/menu_A3_PINTA_Wroclaw_01_2026.pdf),2026-01,"Mojito 250 ml. Cena z wyniku wyszukiwania; PDF nie dał się ponownie otworzyć (przekierowanie), ceny piwa nie ustalono"
+Pub Pod Trzema Miotłami,Ofiar Oświęcimskich 15,Wino 100 ml,14.00,wysoka,nie,https://menix.pl/wroclaw/pub-pod-trzema-miotlami,2026-01-07,"Słownik ma Lampkę wina 150 ml, tu jest 100 ml"
+Pub Pod Trzema Miotłami,Ofiar Oświęcimskich 15,Piwo lane (pojemność nie podana),12.00,wysoka,nie,https://menix.pl/wroclaw/pub-pod-trzema-miotlami,2026-01-07,"Pils 12 zł, witbier i ciemne 14 zł; strona nie podaje pojemności"
+Setka,Kazimierza Wielkiego 50,Wino 125 ml,14.00,wysoka,nie,https://setkawroclaw.pl/menu-napojow,2026-09-18,Słownik ma 150 ml
+La Sezam / Salon Bilardowy,Kuźnicza 10,Prosecco 150 ml,18.00,srednia,nie,https://lasezam.pl/cennik/drink-bar-menu,2024-10,"Prosecco, nie wino stołowe"
+La Sezam / Salon Bilardowy,Kuźnicza 10,Gin 40 ml + tonik,,srednia,nie,https://lasezam.pl/cennik/drink-bar-menu,2024-10,"Gin 40 ml 15-18 zł + tonik 9 zł, osobne pozycje; gotowej pozycji G&T brak"
+Graciarnia,Kazimierza Wielkiego 43,Wino domowe 200 ml,17.00,niska,nie,https://zjedz.my/graciarnia-pizza-crafts,brak daty,Słownik ma 150 ml; ceny Mojito nie udało się odczytać
+Bierhalle,Rynek Ratusz 24-27,"Piwo Pils 0,4 l",19.00,srednia,nie,https://menix.pl/wroclaw/bierhalle-restauracja,2026-01-30,"Pils tylko 0,4 l"
+Przybij Piątaka,"(sieć, kilka adresów)","Piwo lane 0,4 l (marka własna)",7.00,srednia,nie,https://przybijpiataka.pl/,ok. 2026,"Menu ma 0,3 l (6 zł) i 0,4 l (7-8 zł), brak 0,5 l"
+Pewexx,Ruska 8-9,"Piwo 0,5 l / Mojito / wódka",,niska,nie,https://pewexx.pl/,2021,"Strona z 2021: Kozel 0,5 l 11 zł, Mojito 18 zł, wódka 5-7 zł. Nieaktualne, nie wpisywać"
+Św. Jan (multitap),Rynek 19,"Piwo craft 0,5 l",,niska,nie,https://swiety-jan.ontap.pl/,brak daty,"Wg ontap.pl: Pils 0,473 l 19,90 zł, inne 0,5 l 23,90-27,90 zł. Strony nie udało się ponownie otworzyć"
+Spiż,Rynek Ratusz 2,"Piwo 0,5 l",,niska,nie,https://murowianka.pl/,brak daty,"Blog: ok. 20-22 zł za 0,5 l. Bez daty, tylko orientacyjnie"
+Papa Bar,Rzeźnicza 32,Drinki,,srednia,nie,menix.pl (Papa Bar Cocktail Bar),2026-01-07,"Brak Mojito i piwa; pozycja Fin & Tonic 37 zł, ale to nie pewne G&T"
+Rumbar Nasyp,Bogusławskiego 55,Drinki,,niska,nie,https://zjedz.my/,brak daty,"Koktajle ok. 34-35 zł, bez konkretnej ceny Mojito"
+Disparo,Rynek Ratusz 15/1b,"Piwo lane 0,5 l",7.00,niska,nie,https://nicelocal.pl/wroclaw/restaurants/disparo_shot_bar/,2022-11-13,"Opinia sprzed 4 lat, nieaktualna"
+Biały Nalew,Rynek 44,Apple Spritz,19.90,srednia,nie,https://bialy-nalew-wro.choiceqr.com/menu/section:menu,brak daty,Brak piwa lanego i Mojito; nalewki i cydr
+Chicas & Gorillas,Rynek Ratusz 15 / Św. Mikołaja 8-11,,,brak,nie,,,Strona lokalu nie podaje cen
+PRL,Rynek Ratusz 10,,,brak,nie,,,"Tylko ceny sezonowe (grzane), brak piwa i Mojito"
+Pijawka,,,,brak,nie,,,Nie znaleziono menu
+Pijana Wiśnia,Rynek 45,,,brak,nie,,,Nie znaleziono menu
+The Special One,,,,brak,nie,,,Nie znaleziono menu
+13 Igieł,Igielna 13,,,brak,nie,,,Nie znaleziono menu
+Małgosia,Odrzańska 39/40,,,brak,nie,,,Nie znaleziono menu
+Czeski Film,Kiełbaśnicza 2,,,brak,nie,,,Znalezione ceny piwa mają ok. 10 lat
+Miodosytnia,Kiełbaśnicza 6,,,brak,nie,,,Nie znaleziono menu
+Kombinat,Plac Solny 6/7A,,,brak,nie,,,"Tylko hasło „piwo od 8 zł” (niepotwierdzone), brak menu"
+Rusty Rat,,,,brak,nie,,,"Koktajle ok. 38-50 zł (agregatory), brak ceny Mojito i piwa"
+Nowino,Kiełbaśnicza 2,,,brak,nie,,,Lokal prawdopodobnie zamknięty (Wanderlog: Permanently Closed)
