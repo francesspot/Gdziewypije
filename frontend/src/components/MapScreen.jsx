@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
-import { getBars, getNearby } from '../api'
+import { getBars, getDrinks, getNearby } from '../api'
 import BarPopup from './BarPopup'
 import NearbyList from './NearbyList'
 import { LocateCrosshairIcon } from './icons'
@@ -50,15 +50,14 @@ function formatMarkerRating(avgRating) {
   return avgRating == null ? '–' : avgRating.toFixed(1)
 }
 
-// Ten sam napój we wszystkich barach, żeby ceny na mapie dało się porównać (WB.02).
-const MAP_DRINK_NAME = 'Piwo lane'
-const MAP_DRINK_VOLUME_ML = 500
+// Mapa pokazuje cenę jednego napoju we wszystkich barach, żeby ceny dało się porównać (WB.02).
+// Domyślnie piwo lane 500 ml, bo jest w prawie każdym barze; inny napój wybiera się z listy przy przełączniku.
+const DEFAULT_MAP_DRINK_NAME = 'Piwo lane'
+const DEFAULT_MAP_DRINK_VOLUME_ML = 500
 
-function mapDrinkPriceAmount(prices) {
+function mapDrinkPriceAmount(prices, drinkId) {
   // v_current_prices zwraca najwyżej jedną aktualną cenę na parę bar–napój.
-  const price = (prices ?? []).find(
-    (p) => p.drink_name === MAP_DRINK_NAME && p.volume_ml === MAP_DRINK_VOLUME_ML,
-  )
+  const price = (prices ?? []).find((p) => p.drink_id === drinkId)
   return price ? price.amount : null
 }
 
@@ -72,7 +71,7 @@ function formatMarkerPrice(amount) {
   })} zł`
 }
 
-function createBarMarkerIcon(mode, bar) {
+function createBarMarkerIcon(mode, bar, drinkId) {
   let leadingSvg
   let labelText
   let iconWidth
@@ -83,7 +82,7 @@ function createBarMarkerIcon(mode, bar) {
     iconWidth = BAR_MARKER_ICON_WIDTH_RATING
   } else {
     leadingSvg = BAR_MARKER_DOLLAR_SVG
-    const amount = mapDrinkPriceAmount(bar.prices)
+    const amount = mapDrinkPriceAmount(bar.prices, drinkId)
     labelText = escapeHtml(formatMarkerPrice(amount))
     iconWidth = amount == null ? BAR_MARKER_ICON_WIDTH_NO_DATA : BAR_MARKER_ICON_WIDTH_PRICE
   }
@@ -168,6 +167,9 @@ function MapScreen({
   const [mapReady, setMapReady] = useState(false)
   const [bars, setBars] = useState([])
   const [mode, setMode] = useState('rating')
+  // Aktywne napoje do wyboru w trybie cen i id napoju wybranego z listy (null, dopóki nikt nie wybrał)
+  const [drinks, setDrinks] = useState([])
+  const [selectedDrinkId, setSelectedDrinkId] = useState(null)
   const [fetchError, setFetchError] = useState('')
   // Tylko pierwsze pobranie; odświeżenie po zapisie w panelu administratora zostawia widoczne markery
   const [barsLoading, setBarsLoading] = useState(true)
@@ -181,6 +183,15 @@ function MapScreen({
   const showOnlyFavorites = onlyFavorites && loggedIn
   const noFavoritesVisible =
     showOnlyFavorites && bars.length > 0 && !bars.some((bar) => favoriteIds.includes(bar.id))
+  // Bez wyboru albo po wyłączeniu wybranego napoju przez administratora mapa wraca do napoju domyślnego
+  const mapDrink =
+    drinks.find((drink) => drink.id === selectedDrinkId) ??
+    drinks.find(
+      (drink) => drink.name === DEFAULT_MAP_DRINK_NAME && drink.volume_ml === DEFAULT_MAP_DRINK_VOLUME_ML,
+    ) ??
+    drinks[0] ??
+    null
+  const mapDrinkId = mapDrink?.id ?? null
 
   useEffect(() => {
     if (!mapContainerRef.current) {
@@ -363,14 +374,16 @@ function MapScreen({
   useEffect(() => {
     let cancelled = false
 
-    getBars()
-      .then((fetchedBars) => {
+    // Napoje razem z barami, bo administrator może dodać albo wyłączyć napój tak samo jak bar
+    Promise.all([getBars(), getDrinks()])
+      .then(([fetchedBars, fetchedDrinks]) => {
         // Odpowiedź po odmontowaniu (np. StrictMode) nie aktualizuje stanu.
         if (cancelled) {
           return
         }
         setFetchError('')
         setBars(fetchedBars)
+        setDrinks(fetchedDrinks)
         setBarsLoading(false)
       })
       .catch((err) => {
@@ -407,7 +420,7 @@ function MapScreen({
     for (const bar of visibleBars) {
       const point = [bar.latitude, bar.longitude]
       // title daje podpowiedź po najechaniu.
-      L.marker(point, { icon: createBarMarkerIcon(mode, bar), title: bar.name })
+      L.marker(point, { icon: createBarMarkerIcon(mode, bar, mapDrinkId), title: bar.name })
         .on('click', () => {
           if (navPickTarget && onNavigationPick) {
             onNavigationPick(bar.latitude, bar.longitude, bar.name)
@@ -440,6 +453,7 @@ function MapScreen({
   }, [
     bars,
     mode,
+    mapDrinkId,
     mapReady,
     navPickTarget,
     onNavigationPick,
@@ -646,8 +660,8 @@ function MapScreen({
                 type="button"
                 className="map-mode-toggle-btn"
                 aria-pressed={mode === 'price'}
-                aria-label="Pokaż ceny piwa lanego 500 ml"
-                title="Ceny piwa lanego 500 ml"
+                aria-label="Pokaż ceny"
+                title="Ceny wybranego napoju"
                 onClick={() => setMode('price')}
               >
                 <svg className="map-mode-toggle-dollar" viewBox="0 0 24 24" aria-hidden="true">
@@ -665,6 +679,24 @@ function MapScreen({
                 </svg>
               </button>
             </div>
+            {mode === 'price' ? (
+              <label className="map-drink-select">
+                <span className="sr-only">Napój na mapie</span>
+                <select
+                  value={mapDrinkId ?? ''}
+                  disabled={drinks.length === 0}
+                  onChange={(event) => setSelectedDrinkId(Number(event.target.value))}
+                >
+                  {/* Pusty katalog: administrator wyłączył wszystkie napoje */}
+                  {drinks.length === 0 ? <option value="">Brak napojów</option> : null}
+                  {drinks.map((drink) => (
+                    <option key={drink.id} value={drink.id}>
+                      {drink.name} {drink.volume_ml} ml
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
             <button
               className="map-favorites"
               type="button"

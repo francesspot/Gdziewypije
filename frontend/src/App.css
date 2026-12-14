@@ -745,6 +745,27 @@
   color: var(--accent-price);
 }
 
+/* Wybór napoju w trybie cen, pod przełącznikiem. Stała szerokość, bo od niej zależy odsunięcie listy „W pobliżu” niżej */
+.map-drink-select select {
+  width: 12rem;
+  height: 2.4rem;
+  padding: 0 0.6rem;
+  border: 2.5px solid var(--ink-oak);
+  border-radius: 999px;
+  background: var(--bg-foam);
+  color: var(--ink-oak);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  box-shadow: 2px 2px 0 var(--ink-oak);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Lista „W pobliżu” stoi obok kolumny kontrolek, a lista napojów jest od niej szersza */
+.map-overlay:has(.map-drink-select) .nearby-panel {
+  right: calc(var(--panel-gap) + 12rem + 0.5rem);
+}
+
 .map-controls .map-favorites svg {
   width: 1.3rem;
   height: 1.3rem;
@@ -2338,6 +2359,23 @@
     }
   }
 
+  /* Lista napojów wydłuża górną grupę o jeden wiersz, więc przybliżenie znika przy odpowiednio wyższej mapie */
+  @container (height < 17.1rem) {
+    .map-controls:has(.map-drink-select) .map-zoom {
+      display: none;
+    }
+  }
+
+  /* Lista napojów jest szersza od kolumny przycisków i nie mieści się obok przycisku konta,
+     więc stoi na końcu górnej grupy, a komunikaty i lista „W pobliżu” zaczynają się pod nią */
+  .map-drink-select {
+    order: 1;
+  }
+
+  .map-overlay:has(.map-drink-select) .map-messages {
+    top: calc(var(--panel-gap) + 8.6rem);
+  }
+
   /* Komunikaty omijają kolumnę kontrolek po prawej (ulubione są na ich wysokości); odstęp z obu stron trzyma je na środku */
   .map-messages {
     padding: 0 calc(var(--panel-gap) + 3.25rem);
@@ -2358,6 +2396,11 @@
     z-index: 3;
     width: auto;
     max-height: none;
+  }
+
+  .map-overlay:has(.map-drink-select) .nearby-panel {
+    top: calc(var(--panel-gap) + 8.6rem);
+    right: calc(var(--panel-gap) + 3.25rem);
   }
 
   .nearby-row {
