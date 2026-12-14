@@ -90,10 +90,10 @@ python -m src.import_bars
 
 Pobiera bary i puby z Wrocławia (około 150) i wypisuje liczbę nowych, zaktualizowanych i wyłączonych barów. Ponowne uruchomienie aktualizuje dane z OSM i wyłącza bary, których w OSM już nie ma. Bary dodane ręcznie i z danych testowych zostają bez zmian.
 
-Po imporcie, w katalogu głównym, dodaje się ceny w 20 prawdziwych barach najbliżej Rynku:
+Po imporcie, w katalogu głównym, dodaje się ceny w 16 prawdziwych barach z pliku `db/ceny_barow.csv`:
 
 ```
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/04_prices.sql
+docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/05_prices.sql
 ```
 
 ### 4. Sprawdzenie

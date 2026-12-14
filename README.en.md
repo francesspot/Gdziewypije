@@ -90,10 +90,10 @@ python -m src.import_bars
 
 It fetches about 150 bars and pubs in Wrocław from the Overpass API. Running it again does not duplicate bars, it only updates them.
 
-After the import, in the root directory, add prices for 20 real bars closest to the Market Square. Without them, the imported bars show "brak danych" (no data):
+After the import, in the root directory, add prices for 16 real bars from the `db/ceny_barow.csv` file. Without them, the imported bars show "brak danych" (no data):
 
 ```
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/04_prices.sql
+docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/05_prices.sql
 ```
 
 ### 4. Frontend
