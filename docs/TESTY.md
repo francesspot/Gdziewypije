@@ -9,7 +9,8 @@ TS.01 (kroki 1–7) i TS.02 mają też wersje automatyczne w Playwright: `fronte
 1. Baza utworzona od zera według [`README.md`](../README.md), razem z danymi testowymi `03_testdata.sql` wgranymi w bieżącym miesiącu (TS.07 liczy tylko zdarzenia z tego miesiąca). Import barów z OSM nie jest potrzebny. Jeśli był uruchomiony, zaimportowane bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc ranking i pozostałe wyniki się nie zmieniają. Różnice są tylko w wyszukiwarce (TS.02, krok 5) i w panelu „W pobliżu” (TS.06).
 2. Działają backend (`http://127.0.0.1:8000`) i frontend (`http://127.0.0.1:5173`).
 3. Scenariusze wykonuje się po kolei. TS.03–TS.05, TS.07 i TS.08 korzystają z kont z TS.01, a TS.02 zakłada świeże dane testowe, których TS.03 jeszcze nie zmienił. TS.07 zakłada, że konta nie mają ulubionych (TS.05 kończy się bez nich). TS.08 jest ostatni, bo zmienia rolę konta B i cenę piwa w Pod Ratuszem.
-4. Konta z `03_testdata.sql` mają zastępczy hash hasła, więc nie da się na nie zalogować. Scenariusze używają kont zakładanych w TS.01:
+4. Markery Pod Ratuszem i Piwnicy Kupieckiej są 119 m od siebie, więc przy początkowym przybliżeniu jeden zasłania drugi. Przed kliknięciem markera trzeba przybliżyć mapę (kółko myszy albo „+”).
+5. Konta z `03_testdata.sql` mają zastępczy hash hasła, więc nie da się na nie zalogować. Scenariusze używają kont zakładanych w TS.01:
 
 | Konto | E-mail | Hasło | Nazwa |
 |---|---|---|---|
@@ -155,8 +156,8 @@ TOP liczy zdarzenia z bieżącego miesiąca: dodane lub zmienione oceny i dodani
 | 2 | W konsoli SQL: `SELECT name, activity, avg_rating FROM v_top_month;` | Cztery wiersze: Pod Ratuszem 11 4.63, Bar Odrzański 6 4.50, Zielony Kufel 3 4.00, Nocny Szlak 3 2.67. TOP pokazuje pierwsze trzy (Q3, `LIMIT 3`). |
 | 3 | Porównać Zielony Kufel z Nocnym Szlakiem. | Oba bary mają po 3 zdarzenia, a Zielony Kufel jest w TOP, bo ma wyższą średnią (4.0 wobec 2.7). |
 | 4 | Sprawdzić, czy w wyniku z kroku 2 są Piwnica Kupiecka i Daleka Przystań. | Nie ma ich, bo mają mniej niż 3 zdarzenia (1 i 2). Zielony Kufel ma 5 ocen, ale liczą się tylko 3 z tego miesiąca, bo 2 są sprzed dwóch miesięcy (HU.09: ranking liczony od nowa co miesiąc). |
-| 5 | Zalogować się kontem A, otworzyć Listę i kliknąć gwiazdkę przy „Nocny Szlak”. Kliknąć „TOP” w nagłówku Listy. | Po prawej jest teraz Nocny Szlak 2.7, bo ma 4 zdarzenia, a Zielony Kufel 3. TOP zmienia się od razu, bez przeładowania strony (WNF.04). |
-| 6 | Kliknąć „Lista” w nagłówku TOP i usunąć Nocny Szlak z ulubionych (gwiazdka). Wrócić do TOP. | Po prawej znowu jest Zielony Kufel 4.0. |
+| 5 | Zalogować się kontem A, otworzyć Listę i kliknąć gwiazdkę przy „Nocny Szlak”. Kliknąć „TOP” na pasku narzędzi. | Po prawej jest teraz Nocny Szlak 2.7, bo ma 4 zdarzenia, a Zielony Kufel 3. TOP zmienia się od razu, bez przeładowania strony (WNF.04). |
+| 6 | Kliknąć „Lista” na pasku narzędzi i usunąć Nocny Szlak z ulubionych (gwiazdka). Wrócić do TOP. | Po prawej znowu jest Zielony Kufel 4.0. |
 | 7 | Wylogować się. | — |
 
 ## TS.08 Panel administratora
@@ -196,3 +197,7 @@ Po przejściu scenariusza dopisuje się wiersz. W „Uwagach” zapisuje się, k
 | 2026-12-06 | TS.02 | Claude (skrypt w przeglądarce) | Chrome headless, 1280×800 | OK (8/8) | Po imporcie OSM fraza `pod` znajduje w „Bez ocen” także Pod Kuflem, Pub Pod Trzema Miotłami i Tawernę pod Kilem; opis kroku 5 uzupełniony. |
 | 2026-12-06 | TS.03 | Claude (skrypt w przeglądarce) | Chrome headless, 1280×800 | OK (7/7) | — |
 | 2026-12-06 | TS.04 | Claude (skrypt w przeglądarce) | Chrome headless, 1280×800 | OK (14/14) | Pierwsza wersja kroków 12–13 (zmiana ceny przez konto B) kończyła się błędem 409, bo B zareagowało na tę cenę w kroku 7. Kroki poprawione na konto A i przejście powtórzone na świeżej bazie. |
+| 2026-12-14 | TS.05 | Claude (skrypt Playwright) | Chromium (Playwright 1.66), 1280×800 | OK (11/11) | Świeże dane testowe bez importu OSM, konta A i B założone przez API. Marker Pod Ratuszem był zasłonięty przez Piwnicę Kupiecką, więc przed kliknięciem mapa została przybliżona; uwaga dopisana w „Przygotowaniu”. |
+| 2026-12-14 | TS.06 | Claude (skrypt Playwright) | Chromium (Playwright 1.66), 1280×800 | OK (10/10) | Lokalizacja i odmowa zgody ustawione przez Playwright (geolokalizacja i uprawnienia przeglądarki) zamiast panelu Sensors. |
+| 2026-12-14 | TS.07 | Claude (skrypt Playwright) | Chromium (Playwright 1.66), 1280×800 | OK (7/7) | Pierwsza wersja kroków 5–6 kazała kliknąć „TOP” i „Lista” w nagłówkach paneli, które są widoczne tylko przy szerokości 641–1024 px. Kroki poprawione na pasek narzędzi i przejście powtórzone. |
+| 2026-12-14 | TS.08 | Claude (skrypt Playwright) | Chromium (Playwright 1.66), 1280×800 | OK (18/18) | Krok 2 wykonany bezpośrednim żądaniem do API (to samo żądanie co w Swaggerze). |
