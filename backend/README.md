@@ -35,15 +35,7 @@ cp .env.example .env
 docker compose up -d
 ```
 
-Skrypty bazy (wspólne):
-
-```
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/01_schema.sql
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/02_seed.sql
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/03_testdata.sql
-```
-
-Ostatnia komenda (dane testowe) jest opcjonalna. Jeśli `psql` zaraz po `up -d` zgłosi błąd połączenia, baza jeszcze startuje – wystarczy odczekać kilka sekund. Reset i szczegóły skryptów: [`db/README.md`](../db/README.md).
+Przy pierwszym starcie baza tworzy się sama ze skryptów w `db/`: schemat, katalog napojów, dane testowe, 150 barów z OpenStreetMap i ceny z pliku `db/ceny_barow.csv`. Trwa to kilka sekund, a przebieg widać w `docker compose logs db`. Reset i szczegóły skryptów: [`db/README.md`](../db/README.md).
 
 ### 2. Backend
 
@@ -88,13 +80,7 @@ W katalogu `backend/`, z aktywnym środowiskiem:
 python -m src.import_bars
 ```
 
-Pobiera bary i puby z Wrocławia (około 150) i wypisuje liczbę nowych, zaktualizowanych i wyłączonych barów. Ponowne uruchomienie aktualizuje dane z OSM i wyłącza bary, których w OSM już nie ma. Bary dodane ręcznie i z danych testowych zostają bez zmian.
-
-Po imporcie, w katalogu głównym, dodaje się ceny w 16 prawdziwych barach z pliku `db/ceny_barow.csv`:
-
-```
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/05_prices.sql
-```
+Pobiera bary i puby z Wrocławia (około 150) i wypisuje liczbę nowych, zaktualizowanych i wyłączonych barów. Baza ma je od pierwszego startu (zrzut importu z 14.12.2026, `db/04_osm_bars.sql`), więc import aktualizuje te same wiersze do bieżących danych z OSM i wyłącza bary, których w OSM już nie ma. Bary dodane ręcznie, z danych testowych i z pliku cen zostają bez zmian.
 
 ### 4. Sprawdzenie
 

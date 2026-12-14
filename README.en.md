@@ -54,12 +54,9 @@ In the repository root:
 ```
 copy .env.example .env
 docker compose up -d
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/01_schema.sql
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/02_seed.sql
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/03_testdata.sql
 ```
 
-The last command loads test data (fictional bars around the Market Square, ratings and prices) and is optional. If `psql` reports a connection error right after `up -d`, the database is still starting – wait a few seconds. Details and reset: [`db/README.md`](db/README.md) (in Polish).
+On the first start the database sets itself up from the scripts in `db/`: the schema, the drink catalog, test data (fictional bars around the Market Square with ratings and prices), 150 real bars from OpenStreetMap and prices for 16 real bars from the `db/ceny_barow.csv` file. It takes a few seconds, and `docker compose logs db` shows the progress. Details and reset: [`db/README.md`](db/README.md) (in Polish).
 
 ### 2. Backend
 
@@ -88,13 +85,7 @@ In the `backend/` directory, with the environment active:
 python -m src.import_bars
 ```
 
-It fetches about 150 bars and pubs in Wrocław from the Overpass API. Running it again does not duplicate bars, it only updates them.
-
-After the import, in the root directory, add prices for 16 real bars from the `db/ceny_barow.csv` file. Without them, the imported bars show "brak danych" (no data):
-
-```
-docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/05_prices.sql
-```
+The database has OSM bars from the first start (a snapshot of the import from 14.12.2026), so the import is only needed to fetch current data. It fetches about 150 bars and pubs in Wrocław from the Overpass API. Running it again does not duplicate bars, it only updates them.
 
 ### 4. Frontend
 

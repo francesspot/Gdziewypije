@@ -55,7 +55,7 @@ Uruchomienie:
 npm run test:e2e
 ```
 
-- Backend musi działać, a baza mieć świeże dane testowe z `03_testdata.sql`, tak jak w ręcznym TS.02. Import z OSM nie przeszkadza.
+- Backend musi działać, a baza mieć świeże dane startowe (`docker compose down -v` i `docker compose up -d`), tak jak w ręcznym TS.02. Prawdziwe bary z OSM i z pliku cen nie przeszkadzają, bo nie mają ocen.
 - Frontend uruchamia się sam (`webServer` w `playwright.config.js`). Jeśli `npm run dev` już działa, Playwright go używa.
 - TS.01 przy każdym uruchomieniu zakłada nowe konto `e2e-<czas>@test.pl`, a TS.02 tylko czyta dane, więc testy da się powtarzać bez resetu bazy.
 - Przy błędzie zrzut ekranu i zapis przebiegu testu są w `test-results/`. Zapis otwiera `npx playwright show-trace <ścieżka do trace.zip>`.

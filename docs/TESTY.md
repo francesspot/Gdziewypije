@@ -6,10 +6,10 @@ TS.01 (kroki 1–7) i TS.02 mają też wersje automatyczne w Playwright: `fronte
 
 ## Przygotowanie
 
-1. Baza utworzona od zera według [`README.md`](../README.md), razem z danymi testowymi `03_testdata.sql` wgranymi w bieżącym miesiącu (TS.07 liczy tylko zdarzenia z tego miesiąca). Import barów z OSM nie jest potrzebny. Jeśli był uruchomiony, zaimportowane bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc ranking i pozostałe wyniki się nie zmieniają. Różnice są tylko w wyszukiwarce (TS.02, krok 5) i w panelu „W pobliżu” (TS.06).
+1. Baza utworzona od zera w bieżącym miesiącu (`docker compose down -v` i `docker compose up -d`, opis w [`README.md`](../README.md)), bo TS.07 liczy tylko zdarzenia z tego miesiąca. Oprócz danych testowych z `03_testdata.sql` baza ma prawdziwe bary z OSM i ceny z pliku `db/ceny_barow.csv`. Prawdziwe bary nie mają ocen i trafiają do sekcji „Bez ocen”, więc ranking i TOP się nie zmieniają. Widać je w wyszukiwarce (TS.02, krok 5), w panelu „W pobliżu” (TS.06) i na mapie w trybie cen (TS.09).
 2. Działają backend (`http://127.0.0.1:8000`) i frontend (`http://127.0.0.1:5173`).
 3. Scenariusze wykonuje się po kolei. TS.03–TS.05, TS.07 i TS.08 korzystają z kont z TS.01, a TS.02 zakłada świeże dane testowe, których TS.03 jeszcze nie zmienił. TS.07 zakłada, że konta nie mają ulubionych (TS.05 kończy się bez nich). TS.08 jest ostatni ze scenariuszy z kontami, bo zmienia rolę konta B i cenę piwa w Pod Ratuszem. TS.09 nie korzysta z tych danych.
-4. Markery Pod Ratuszem i Piwnicy Kupieckiej są 119 m od siebie, więc przy początkowym przybliżeniu jeden zasłania drugi. Przed kliknięciem markera trzeba przybliżyć mapę (kółko myszy albo „+”).
+4. Wokół Rynku jest dużo markerów prawdziwych barów, a Pod Ratuszem i Piwnica Kupiecka są 119 m od siebie, więc przy początkowym przybliżeniu markery się zasłaniają. Przed kliknięciem markera trzeba przybliżyć mapę (kółko myszy albo „+”). Bar można też otworzyć z Listy po nazwie.
 5. Konta z `03_testdata.sql` mają zastępczy hash hasła, więc nie da się na nie zalogować. Scenariusze używają kont zakładanych w TS.01:
 
 | Konto | E-mail | Hasło | Nazwa |
@@ -17,7 +17,7 @@ TS.01 (kroki 1–7) i TS.02 mają też wersje automatyczne w Playwright: `fronte
 | A | `tester1@test.pl` | `haslo1234` | `Tester1` |
 | B | `tester2@test.pl` | `haslo1234` | `Tester2` |
 
-Ponowne przejście wymaga resetu bazy (`docker compose down -v` i skrypty od nowa), bo konta już istnieją, a oceny, ceny, bary i napoje są zmienione.
+Ponowne przejście wymaga resetu bazy (`docker compose down -v` i `docker compose up -d`), bo konta już istnieją, a oceny, ceny, bary i napoje są zmienione.
 
 Punkty użytkowników nie są widoczne w interfejsie, więc sprawdza się je w konsoli SQL:
 
@@ -53,11 +53,11 @@ Ranking sortuje bary według oceny ważonej `(suma ocen + 5·3) / (liczba ocen +
 
 | # | Krok | Oczekiwany wynik |
 |---|---|---|
-| 1 | Otworzyć Listę (przycisk „Lista” na pasku narzędzi: na komputerze po lewej, na telefonie na dole ekranu). | Ranking „Najlepsze”: 1. Pod Ratuszem 4.6, 2. Bar Odrzański 4.5, 3. Zielony Kufel 4.0, 4. Daleka Przystań 4.5, 5. Piwnica Kupiecka 5.0, 6. Nocny Szlak 2.7. W sekcji „Bez ocen”: Kameralna. |
+| 1 | Otworzyć Listę (przycisk „Lista” na pasku narzędzi: na komputerze po lewej, na telefonie na dole ekranu). | Ranking „Najlepsze”: 1. Pod Ratuszem 4.6, 2. Bar Odrzański 4.5, 3. Zielony Kufel 4.0, 4. Daleka Przystań 4.5, 5. Piwnica Kupiecka 5.0, 6. Nocny Szlak 2.7. W sekcji „Bez ocen” jest Kameralna, obok prawdziwych barów bez ocen. |
 | 2 | Porównać Piwnicę Kupiecką z Pod Ratuszem. | Piwnica Kupiecka ma jedną ocenę 5 i średnią 5.0, ale jest na 5. miejscu, poniżej Pod Ratuszem z ośmioma ocenami (HU.03). |
 | 3 | Sprawdzić, czy na liście jest Zamknięty Lokal. | Nie ma go, bo jest wyłączony (`is_active = false`). |
 | 4 | Kliknąć „Najgorsze”. | Odwrócona kolejność: Nocny Szlak na górze. Numery miejsc zostają takie same (6., 5., …, 1.). |
-| 5 | Wrócić do „Najlepsze” i wpisać w wyszukiwarkę `pod`. | W rankingu zostaje tylko Pod Ratuszem z numerem 1. Po imporcie z OSM w sekcji „Bez ocen” są też zaimportowane bary z „pod” w nazwie (np. Pod Kuflem). |
+| 5 | Wrócić do „Najlepsze” i wpisać w wyszukiwarkę `pod`. | W rankingu zostaje tylko Pod Ratuszem z numerem 1. W sekcji „Bez ocen” są też prawdziwe bary z „pod” w nazwie (np. Pod Kuflem). |
 | 6 | Wpisać `KUFEL` (wielkie litery). | Zostaje Zielony Kufel, bo wyszukiwarka nie rozróżnia wielkości liter. |
 | 7 | Wpisać `xyz`. | Komunikat „Brak barów o takiej nazwie”. |
 | 8 | Wyczyścić wyszukiwarkę i kliknąć nazwę „Pod Ratuszem”. | Otwiera się okienko baru z oceną 4.6 i liczbą „8 ocen”. |
@@ -127,7 +127,7 @@ Powiązanie: WB.10, WF.17, WNF.05, HU.10, Q1.
 
 Warunek początkowy: przeglądarka Chrome (lub Edge), strona nie ma jeszcze zgody na lokalizację, nikt nie musi być zalogowany.
 
-Lokalizację ustawia się w narzędziach deweloperskich, żeby wyniki nie zależały od miejsca, w którym siedzi tester. Bez importu z OSM w promieniu są tylko bary testowe. Po imporcie panel „W pobliżu” pokazuje też zaimportowane bary, a bary testowe mają te same odległości i kolejność względem siebie.
+Lokalizację ustawia się w narzędziach deweloperskich, żeby wyniki nie zależały od miejsca, w którym siedzi tester. Panel „W pobliżu” pokazuje też prawdziwe bary (z OSM i z pliku cen), a bary testowe mają w nim te same odległości i kolejność względem siebie.
 
 | # | Krok | Oczekiwany wynik |
 |---|---|---|
@@ -135,7 +135,7 @@ Lokalizację ustawia się w narzędziach deweloperskich, żeby wyniki nie zależ
 | 2 | Kliknąć na mapie przycisk z celownikiem „Pokaż swoją lokalizację” (pod przyciskami + i −), a w pytaniu przeglądarki o lokalizację odmówić. | Komunikat „Bez zgody na lokalizację mapa działa dalej.”. Na mapie nie ma znacznika lokalizacji, nie otwiera się panel „W pobliżu” (WNF.05). |
 | 3 | Kliknąć marker Pod Ratuszem, potem otworzyć Listę. | Okienko baru i Lista działają normalnie. Na Liście nie ma odległości przy barach. |
 | 4 | Kliknąć ikonę po lewej stronie paska adresu, zezwolić stronie na lokalizację i odświeżyć stronę (F5). | — |
-| 5 | Kliknąć przycisk lokalizacji (jeśli przeglądarka zapyta o zgodę, zezwolić). | Mapa przybliża się do Rynku i pokazuje strzałkę lokalizacji. Otwiera się panel „W pobliżu” z barami w promieniu 2 km, od najbliższego: Pod Ratuszem 0 m, Piwnica Kupiecka 119 m, Zielony Kufel 306 m, Nocny Szlak 668 m, Kameralna 741 m, Bar Odrzański 1,1 km (Q1, WF.17). |
+| 5 | Kliknąć przycisk lokalizacji (jeśli przeglądarka zapyta o zgodę, zezwolić). | Mapa przybliża się do Rynku i pokazuje strzałkę lokalizacji. Otwiera się panel „W pobliżu” z barami w promieniu 2 km, od najbliższego. Bary testowe są w nim w tej kolejności: Pod Ratuszem 0 m, Piwnica Kupiecka 119 m, Zielony Kufel 306 m, Nocny Szlak 668 m, Kameralna 741 m, Bar Odrzański 1,1 km (Q1, WF.17). |
 | 6 | Sprawdzić, czy w panelu „W pobliżu” są Daleka Przystań i Zamknięty Lokal. | Nie ma ich. Daleka Przystań jest około 4 km od Rynku, poza promieniem. Zamknięty Lokal jest tylko 131 m od Rynku, ale jest wyłączony (`is_active = false`). |
 | 7 | Kliknąć „Kameralna” w panelu „W pobliżu”. | Otwiera się okienko baru Kameralna. |
 | 8 | Otworzyć Listę. | Przy każdym barze jest odległość od lokalizacji, taka sama jak w panelu „W pobliżu” (np. Zielony Kufel 306 m, Kameralna 741 m). Daleka Przystań, której nie ma w panelu, ma 4,0 km. |
@@ -191,14 +191,14 @@ Warunek początkowy: wykonany TS.01, nikt nie jest zalogowany, działa Swagger (
 
 Powiązanie: WB.02, WF.03, WF.04, HU.02.
 
-Warunek początkowy: dane testowe bez importu z OSM (zaimportowane bary nie mają cen, a ich markery zasłaniają bary testowe przy Rynku), nikt nie musi być zalogowany. Scenariusz korzysta z cen, których inne scenariusze nie zmieniają, więc można go wykonać w dowolnym momencie.
+Warunek początkowy: dane startowe bazy, nikt nie musi być zalogowany. Ceny mają też prawdziwe bary z pliku cen, więc oczekiwane wyniki dotyczą barów testowych, a przy prawdziwych podane są przykłady. Scenariusz korzysta z cen, których inne scenariusze nie zmieniają, więc można go wykonać w dowolnym momencie.
 
 | # | Krok | Oczekiwany wynik |
 |---|---|---|
 | 1 | Przybliżyć mapę na okolice Rynku i kliknąć „$” w przełączniku ocena / cena. | Pod przełącznikiem pojawia się lista napojów z wybranym „Piwo lane 500 ml”. Marker Piwnicy Kupieckiej pokazuje 13,00 zł, a Nocnego Szlaku „brak danych”. |
-| 2 | Wybrać z listy „Mojito 300 ml”. | Marker Pod Ratuszem pokazuje 28,00 zł, a pozostałe bary „brak danych” (WF.04). |
+| 2 | Wybrać z listy „Mojito 300 ml”. | Marker Pod Ratuszem pokazuje 28,00 zł, a pozostałe bary testowe „brak danych” (WF.04). Z prawdziwych barów cenę Mojito mają np. Setka (28,00 zł) i El Cubano (38,00 zł). |
 | 3 | Wybrać „Aperol Spritz 300 ml”. | Piwnica Kupiecka pokazuje 30,00 zł, a pozostałe bary „brak danych”. |
-| 4 | Wybrać „Wino czerwone 150 ml”. | Bar Odrzański pokazuje 16,00 zł, a pozostałe bary „brak danych”. |
+| 4 | Wybrać „Wino czerwone 150 ml”. | Bar Odrzański pokazuje 16,00 zł, a pozostałe bary testowe „brak danych”. Z prawdziwych barów cenę wina mają El Cubano (30,00 zł) i SiSi Wrocław (37,00 zł). |
 | 5 | Kliknąć gwiazdkę w przełączniku. | Lista napojów znika, a markery pokazują oceny. |
 | 6 | Kliknąć „$”. | Lista wraca z wybranym „Wino czerwone 150 ml”, a Bar Odrzański znowu pokazuje 16,00 zł. Wybór napoju zostaje do odświeżenia strony. |
 | 7 | Rozwinąć listę napojów. | Są wszystkie aktywne napoje z katalogu: 17 z `02_seed.sql`. Po TS.08 nie ma wśród nich wyłączonego Piwa pszenicznego. |
