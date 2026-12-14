@@ -90,6 +90,12 @@ python -m src.import_bars
 
 Pobiera bary i puby z Wrocławia (około 150) i wypisuje liczbę nowych, zaktualizowanych i wyłączonych barów. Ponowne uruchomienie aktualizuje dane z OSM i wyłącza bary, których w OSM już nie ma. Bary dodane ręcznie i z danych testowych zostają bez zmian.
 
+Po imporcie, w katalogu głównym, dodaje się ceny w 20 prawdziwych barach najbliżej Rynku:
+
+```
+docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/04_prices.sql
+```
+
 ### 4. Sprawdzenie
 
 - http://127.0.0.1:8000/health zwraca `{"status": "ok"}` (503, gdy backend nie łączy się z bazą),

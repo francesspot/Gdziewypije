@@ -88,6 +88,12 @@ python -m src.import_bars
 
 Pobiera z Overpass API około 150 barów i pubów z Wrocławia. Ponowne uruchomienie nie duplikuje barów, tylko je aktualizuje.
 
+Po imporcie, w katalogu głównym, dodaje się ceny w 20 prawdziwych barach najbliżej Rynku. Bez nich zaimportowane bary pokazują „brak danych”:
+
+```
+docker compose exec db psql -U gdziewypije -d gdziewypije -v ON_ERROR_STOP=1 -f /db/04_prices.sql
+```
+
 ### 4. Frontend
 
 W drugim terminalu, w katalogu `frontend/`:
