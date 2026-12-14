@@ -10,8 +10,15 @@ services:
     volumes:
       # Od PostgreSQL 18 wolumen montuje się katalog wyżej, dane trafiają do podkatalogu z numerem wersji
       - db_data:/var/lib/postgresql
-      # Skrypty SQL dostępne w kontenerze jako /db (psql -f /db/01_schema.sql)
+      # Skrypty SQL dostępne w kontenerze jako /db (psql -f /db/01_schema.sql); stąd 05_prices.sql czyta plik CSV
       - ./db:/db:ro
+      # Przy pierwszym starcie, gdy wolumen z danymi jest pusty, obraz uruchamia pliki z /docker-entrypoint-initdb.d
+      # w kolejności nazw. Obraz PostGIS ma tam już 10_postgis.sh, więc skrypty bazy dostają numery od 21.
+      - ./db/01_schema.sql:/docker-entrypoint-initdb.d/21_schema.sql:ro
+      - ./db/02_seed.sql:/docker-entrypoint-initdb.d/22_seed.sql:ro
+      - ./db/03_testdata.sql:/docker-entrypoint-initdb.d/23_testdata.sql:ro
+      - ./db/04_osm_bars.sql:/docker-entrypoint-initdb.d/24_osm_bars.sql:ro
+      - ./db/05_prices.sql:/docker-entrypoint-initdb.d/25_prices.sql:ro
 
 volumes:
   db_data:
