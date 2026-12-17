@@ -89,13 +89,13 @@ Pobiera bary i puby z Wrocławia (około 150) i wypisuje liczbę nowych, zaktual
 
 ## Konto administratora
 
+Dane testowe (`03_testdata.sql`) mają konto administratora `admin@gdziewypije.pl` z hasłem `admin1234`, np. do sprawdzenia ścieżek `/admin` w Swaggerze. Pozostałe konta z danych testowych mają tylko zastępczy hash hasła, więc nie da się na nie zalogować.
+
 Rejestracja zawsze tworzy zwykłe konto. Administratora ustawia się w bazie, po rejestracji przez API:
 
 ```
 docker compose exec db psql -U gdziewypije -d gdziewypije -c "UPDATE users SET role = 'admin' WHERE email = 'jan@test.pl'"
 ```
-
-Konta z danych testowych mają tylko zastępczy hash hasła, więc nie da się na nie zalogować.
 
 ## Ścieżki API
 

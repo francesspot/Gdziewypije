@@ -4,7 +4,7 @@ Skrypty SQL dla PostgreSQL 18 + PostGIS, zgodne z ERD z raportu etapu 2. Urucham
 
 1. `01_schema.sql` – 8 tabel, wyzwalacz `updated_at`, indeksy, widoki (`v_bar_stats`, `v_current_prices`, `v_top_month`) i funkcje (`register_user`, `report_price`, `confirm_price`)
 2. `02_seed.sql` – katalog napojów
-3. `03_testdata.sql` – dane testowe: użytkownicy, bary w okolicy Rynku, oceny, ulubione, ceny, potwierdzenia
+3. `03_testdata.sql` – dane testowe: użytkownicy, bary w okolicy Rynku, oceny, ulubione, ceny, potwierdzenia. Zalogować się można tylko na administratora (`admin@gdziewypije.pl`, hasło `admin1234`), pozostałe konta mają zastępczy hash hasła
 4. `04_osm_bars.sql` – 150 prawdziwych barów: zrzut importu z OpenStreetMap, żeby baza od zera miała je bez internetu
 5. `05_prices.sql` – ceny w 16 prawdziwych barach z pliku `ceny_barow.csv` (raport etapu 1: „Ceny wpiszemy ręcznie dla 15–20 barów”)
 

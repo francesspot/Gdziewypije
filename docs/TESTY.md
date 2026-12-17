@@ -10,7 +10,7 @@ TS.01 (kroki 1–7) i TS.02 mają też wersje automatyczne w Playwright: `fronte
 2. Działają backend (`http://127.0.0.1:8000`) i frontend (`http://127.0.0.1:5173`).
 3. Scenariusze wykonuje się po kolei. TS.03–TS.05, TS.07 i TS.08 korzystają z kont z TS.01, a TS.02 zakłada świeże dane testowe, których TS.03 jeszcze nie zmienił. TS.07 zakłada, że konta nie mają ulubionych (TS.05 kończy się bez nich). TS.08 jest ostatni ze scenariuszy z kontami, bo zmienia rolę konta B i cenę piwa w Pod Ratuszem. TS.09 nie korzysta z tych danych.
 4. Wokół Rynku jest dużo markerów prawdziwych barów, a Pod Ratuszem i Piwnica Kupiecka są 119 m od siebie, więc przy początkowym przybliżeniu markery się zasłaniają. Przed kliknięciem markera trzeba przybliżyć mapę (kółko myszy albo „+”). Bar można też otworzyć z Listy po nazwie.
-5. Konta z `03_testdata.sql` mają zastępczy hash hasła, więc nie da się na nie zalogować. Scenariusze używają kont zakładanych w TS.01:
+5. Konta z `03_testdata.sql` mają zastępczy hash hasła, więc nie da się na nie zalogować. Wyjątkiem jest administrator `admin@gdziewypije.pl` z hasłem `admin1234`, ale scenariusze z niego nie korzystają, bo TS.08 sprawdza też nadanie roli. Scenariusze używają kont zakładanych w TS.01:
 
 | Konto | E-mail | Hasło | Nazwa |
 |---|---|---|---|

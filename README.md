@@ -98,7 +98,9 @@ Aplikacja działa pod http://127.0.0.1:5173. Vite przekazuje żądania `/api` do
 
 ### 5. Konto administratora
 
-Rejestracja w aplikacji zawsze tworzy zwykłe konto. Po założeniu konta rolę administratora ustawia się w bazie (w miejsce `jan@test.pl` – własny e-mail):
+Dane testowe mają gotowe konto administratora: e-mail `admin@gdziewypije.pl`, hasło `admin1234`. Po zalogowaniu w oknie konta jest przycisk „Panel administratora”. Konto służy tylko do pokazania aplikacji na danych testowych.
+
+Rejestracja w aplikacji zawsze tworzy zwykłe konto. Żeby nadać rolę administratora własnemu kontu, ustawia się ją w bazie (w miejsce `jan@test.pl` – własny e-mail):
 
 ```
 docker compose exec db psql -U gdziewypije -d gdziewypije -c "UPDATE users SET role = 'admin' WHERE email = 'jan@test.pl'"

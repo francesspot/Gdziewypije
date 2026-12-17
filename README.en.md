@@ -100,7 +100,9 @@ The app runs at http://127.0.0.1:5173. Vite forwards `/api` requests to the back
 
 ### 5. Admin account
 
-Signing up in the app always creates a regular account. After creating an account, set the admin role in the database (replace `jan@test.pl` with your own e-mail):
+The test data has a ready admin account: e-mail `admin@gdziewypije.pl`, password `admin1234`. After logging in, the account window shows a "Panel administratora" (admin panel) button. The account is only for showing the app on the test data.
+
+Signing up in the app always creates a regular account. To give your own account the admin role, set it in the database (replace `jan@test.pl` with your own e-mail):
 
 ```
 docker compose exec db psql -U gdziewypije -d gdziewypije -c "UPDATE users SET role = 'admin' WHERE email = 'jan@test.pl'"
