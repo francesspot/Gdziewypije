@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
 
 from src.config import get_settings
 
@@ -18,7 +19,11 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, hashed: str) -> bool:
-    return password_hash.verify(password, hashed)
+    # Konta z danych testowych mają zastępczy hash, którego pwdlib nie rozpoznaje: to złe hasło, nie błąd serwera
+    try:
+        return password_hash.verify(password, hashed)
+    except UnknownHashError:
+        return False
 
 
 def create_access_token(user_id: int) -> str:
