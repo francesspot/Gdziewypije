@@ -3,8 +3,9 @@
 -- i niczego nie zapisuje, bo cały blok DO jest jedną instrukcją.
 --
 -- Bary są fikcyjne i nie mają osm_id, więc nie kolidują z importem z OSM (B-03).
--- Hasła są zastąpione napisem 'test-hash', więc na te konta nie da się zalogować.
--- Konto do logowania zakłada się przez rejestrację w aplikacji.
+-- Administrator ma hash Argon2 hasła admin1234 (wygenerowany przez hash_password z backendu),
+-- żeby panel administratora dało się pokazać bez rejestracji i zmiany roli w bazie.
+-- Hasła pozostałych kont są zastąpione napisem 'test-hash', więc na nie nie da się zalogować.
 --
 -- Przypadki do sprawdzenia:
 -- - Pod Ratuszem: dużo dobrych ocen, wygrywa ranking z Piwnicą Kupiecką (jedna piątka)
@@ -30,7 +31,11 @@ DECLARE
     p_ratusz_beer integer; p_piwnica_beer integer;
 BEGIN
     -- Użytkownicy (T1)
-    u_admin  := register_user('admin@gdziewypije.pl', 'test-hash', 'Administrator');
+    u_admin  := register_user(
+        'admin@gdziewypije.pl',
+        '$argon2id$v=19$m=65536,t=3,p=4$WjiKUUw5aso7UkbKRoNrBw$Q5kALwa7roJtETjBniQpo2U6dXl0gZvxOJWqk60oNzc',
+        'Administrator'
+    );
     u_ala    := register_user('ala@test.pl',    'test-hash', 'Ala');
     u_bartek := register_user('bartek@test.pl', 'test-hash', 'Bartek');
     u_celina := register_user('celina@test.pl', 'test-hash', 'Celina');
